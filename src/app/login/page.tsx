@@ -1,0 +1,29 @@
+import { redirect } from 'next/navigation';
+import { signIn, hasAnyUser } from '../actions.ts';
+import { currentUser, locale } from '@/lib/server/context.ts';
+import { t } from '@/lib/i18n.ts';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Sign in' };
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  if (!(await hasAnyUser())) redirect('/setup');
+  const user = await currentUser();
+  if (user) redirect(user.user_type === 'distributor' ? '/portal' : '/dashboard');
+  const { error } = await searchParams;
+  const loc = await locale();
+  return (
+    <main className="auth">
+      <div className="card">
+        <img className="logo" src="/logo.png" alt="Green View Trading Ltd" />
+        <h1>{t(loc, 'Sign in')}</h1>
+        {error && <div className="alert error">{error}</div>}
+        <form action={signIn} className="form">
+          <label>{t(loc, 'Email or phone')}<input name="login" required autoComplete="username" /></label>
+          <label>{t(loc, 'Password')}<input name="password" type="password" required autoComplete="current-password" /></label>
+          <button className="btn" type="submit">{t(loc, 'Sign in')}</button>
+        </form>
+      </div>
+    </main>
+  );
+}
