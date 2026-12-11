@@ -21,7 +21,8 @@
 }
 [dir='rtl'] { font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', system-ui, sans-serif; }
 [dir='rtl'] body { line-height: 1.9; }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; font-size: 15px; line-height: 1.5; background: var(--bg); }
 a { color: var(--green); }
 a:hover { color: var(--green-dark); }
@@ -59,14 +60,14 @@ h2 { font-size: 16px; margin: 24px 0 12px; font-weight: 800; }
 @media (max-width: 860px) {
   .side { display: none; }
   .main { padding: 16px 16px 100px; }
-  .mobile-head { display: flex; align-items: center; gap: 12px; background: var(--green); color: #fff; padding: 18px 20px 14px; }
+  .mobile-head { display: flex; align-items: center; gap: 12px; background: var(--green); color: #fff; padding: calc(18px + env(safe-area-inset-top)) 20px 14px; }
   .mobile-head img { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
   .mobile-head .t { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
   .mobile-head .t b { font-size: 18px; font-weight: 800; letter-spacing: -.2px; }
   .mobile-head .t small { font-size: 12px; color: var(--yellow); font-weight: 600; }
   .mobile-head .icon-btn { background: rgba(255,255,255,.14); border: 0; color: #fff; }
   .welcome { margin: -16px -16px 0; border-radius: 0 0 32px 32px; padding: 4px 20px 84px; }
-  .bottom-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; inset-inline: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 6px 6px 12px; z-index: 10; }
+  .bottom-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; inset-inline: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 6px 6px calc(12px + env(safe-area-inset-bottom)); z-index: 10; }
   .bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); text-decoration: none; padding: 6px 0; font-weight: 600; }
   .bottom-nav a.active { color: var(--green); font-weight: 800; }
 }
