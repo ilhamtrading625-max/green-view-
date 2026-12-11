@@ -48,6 +48,23 @@ export async function topProducts(db: Db, limit = 3, today = todayPk()): Promise
   return rows.map((r) => ({ name: r.name, qty: Number(r.qty) }));
 }
 
+/** Counts for the "Needs attention" list: low stock, batches near expiry, distributor orders waiting. */
+export async function attention(db: Db, today = todayPk()): Promise<{ lowStock: number; expiring: number; expiryDays: number; pendingOrders: number }> {
+  const daysSetting = await db.one<{ value: string }>("SELECT value FROM settings WHERE key_name = 'expiry_alert_days'");
+  const expiryDays = Math.max(1, Number(daysSetting?.value ?? 90) || 90);
+  const low = await db.one<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM products p
+      WHERE p.status = 'active' AND p.min_stock > 0 AND p.min_stock >
+        (SELECT COALESCE(SUM(sb.quantity), 0) FROM stock_balances sb JOIN warehouses w ON w.id = sb.warehouse_id
+          WHERE sb.product_id = p.id AND w.kind IN ('main','branch'))`);
+  const exp = await db.one<{ n: number }>(
+    `SELECT COUNT(DISTINCT b.id) AS n FROM batches b JOIN stock_balances sb ON sb.batch_id = b.id JOIN warehouses w ON w.id = sb.warehouse_id
+      WHERE sb.quantity > 0 AND w.kind IN ('main','branch','transit') AND b.expiry_date IS NOT NULL AND b.expiry_date <= ?`,
+    [addDays(today, expiryDays)]);
+  const orders = await db.one<{ n: number }>("SELECT COUNT(*) AS n FROM distributor_orders WHERE status = 'submitted'");
+  return { lowStock: Number(low?.n ?? 0), expiring: Number(exp?.n ?? 0), expiryDays, pendingOrders: Number(orders?.n ?? 0) };
+}
+
 export async function dashboardFigures(db: Db) {
   const today = todayPk();
   const monthStart = today.slice(0, 8) + '01';

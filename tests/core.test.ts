@@ -337,6 +337,24 @@ test('sales trend fills every day and top products rank confirmed sales by quant
   assert.deepEqual(top.map((t) => [t.name, t.qty]), [['Product TP-2', 9], ['Product TP-1', 5]], 'drafts are ignored');
 });
 
+test('needs-attention counts: low stock, batches near expiry, waiting distributor orders', async () => {
+  const { attention } = await import('../src/lib/core/dashboard.ts');
+  const { db, owner } = await setup();
+  const main = await warehouseByCode(db, 'MAIN');
+  const p1 = await addProduct(db, 'AT-1');
+  const p2 = await addProduct(db, 'AT-2');
+  await db.run('UPDATE products SET min_stock = 20 WHERE id IN (?, ?)', [p1, p2]);
+  const b1 = await upsertBatch(db, { productId: p1, batchNo: 'NEAR', expiryDate: '2027-01-15', unitCost: 10, qty: 5, receivedDate: '2026-12-01', userId: owner.id });
+  await move(db, p1, b1, main, 5, 10, { date: '2026-12-01', type: 'purchase', refType: 't', refId: 1, userId: owner.id });
+  const b2 = await upsertBatch(db, { productId: p2, batchNo: 'FAR', expiryDate: '2028-01-01', unitCost: 10, qty: 50, receivedDate: '2026-12-01', userId: owner.id });
+  await move(db, p2, b2, main, 50, 10, { date: '2026-12-01', type: 'purchase', refType: 't', refId: 2, userId: owner.id });
+  const d = await addDistributor(db, 'ATT');
+  await insert(db, 'distributor_orders', { order_no: 'DO-1', distributor_id: d.id, order_date: '2026-12-10', status: 'submitted' });
+  await insert(db, 'distributor_orders', { order_no: 'DO-2', distributor_id: d.id, order_date: '2026-12-10', status: 'dispatched' });
+  const a = await attention(db, '2026-12-12');
+  assert.deepEqual(a, { lowStock: 1, expiring: 1, expiryDays: 90, pendingOrders: 1 });
+});
+
 test('a failure in the middle of a transaction leaves no partial stock or ledger changes', async () => {
   const { db, owner } = await setup();
   const p = await addProduct(db, 'BC-005');

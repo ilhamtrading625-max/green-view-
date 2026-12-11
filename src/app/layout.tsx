@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   icons: { icon: '/favicon.png', apple: '/logo.png' },
 };
 
-export const viewport: Viewport = { themeColor: '#07160e', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#006d33', width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const loc = (await cookies()).get('gv_locale')?.value === 'ur' ? 'ur' : 'en';
@@ -19,7 +19,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap"
         />
       </head>
       <body>{children}</body>
