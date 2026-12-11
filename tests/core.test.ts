@@ -304,6 +304,39 @@ test('dashboard figures come straight from the ledger and stock records', async 
   assert.equal(f.expensesMonth, 250);
 });
 
+test('short lakh/crore labels for dashboard tiles', async () => {
+  const { lakh } = await import('../src/lib/core/util.ts');
+  assert.equal(lakh(1840500), '18.4 lakh');
+  assert.equal(lakh(23500000), '2.4 crore');
+  assert.equal(lakh(92400), 'Rs 92,400');
+  assert.equal(lakh(-500000), '-5.0 lakh');
+});
+
+test('sales trend fills every day and top products rank confirmed sales by quantity', async () => {
+  const { salesTrend, topProducts } = await import('../src/lib/core/dashboard.ts');
+  const { db, owner } = await setup();
+  const today = '2026-12-12';
+  await postJournal(db, { date: '2026-12-10', memo: 's', sourceType: 'manual', userId: owner.id, lines: [{ account: '1100', debit: 1000 }, { account: '4100', credit: 1000 }] });
+  await postJournal(db, { date: '2026-12-12', memo: 's', sourceType: 'manual', userId: owner.id, lines: [{ account: '1100', debit: 500 }, { account: '4100', credit: 500 }] });
+  await postJournal(db, { date: '2026-12-12', memo: 'ret', sourceType: 'manual', userId: owner.id, lines: [{ account: '4300', debit: 200 }, { account: '1100', credit: 200 }] });
+  const trend = await salesTrend(db, 7, today);
+  assert.equal(trend.length, 7);
+  assert.equal(trend[0].date, '2026-12-06');
+  assert.deepEqual(trend.slice(-3).map((d) => d.amount), [1000, 0, 300]);
+
+  const p1 = await addProduct(db, 'TP-1');
+  const p2 = await addProduct(db, 'TP-2');
+  const main = await warehouseByCode(db, 'MAIN');
+  const inv = (no: string, status: string) => insert(db, 'sales_invoices', { invoice_no: no, invoice_date: '2026-12-05', warehouse_id: main, status, total: 0 });
+  const a = await inv('SI-A', 'confirmed');
+  const b = await inv('SI-B', 'draft');
+  await insert(db, 'sales_invoice_items', { sales_invoice_id: a, product_id: p1, quantity: 5 });
+  await insert(db, 'sales_invoice_items', { sales_invoice_id: a, product_id: p2, quantity: 9 });
+  await insert(db, 'sales_invoice_items', { sales_invoice_id: b, product_id: p1, quantity: 50 });
+  const top = await topProducts(db, 3, today);
+  assert.deepEqual(top.map((t) => [t.name, t.qty]), [['Product TP-2', 9], ['Product TP-1', 5]], 'drafts are ignored');
+});
+
 test('a failure in the middle of a transaction leaves no partial stock or ledger changes', async () => {
   const { db, owner } = await setup();
   const p = await addProduct(db, 'BC-005');

@@ -11,6 +11,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     <main className="auth">
       <div className="card" style={{ maxWidth: 480 }}>
         <img className="logo" src="/logo.png" alt="Green View Trading Ltd" />
+        <div className="brand-t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></div>
         <h1>First-time setup</h1>
         <p className="muted">
           This creates the database tables and the owner account. It works only once: after the owner exists this page closes.

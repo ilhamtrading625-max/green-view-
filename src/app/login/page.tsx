@@ -16,6 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="auth">
       <div className="card">
         <img className="logo" src="/logo.png" alt="Green View Trading Ltd" />
+        <div className="brand-t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></div>
         <h1>{t(loc, 'Sign in')}</h1>
         {error && <div className="alert error">{error}</div>}
         <form action={signIn} className="form">

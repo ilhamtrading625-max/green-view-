@@ -38,6 +38,16 @@ export function assertDate(v: string, field = 'date'): string {
   return v;
 }
 
+/** Short form for small tiles: 18.4 lakh, 1.2 crore, or plain Rs below one lakh. */
+export function lakh(v: unknown): string {
+  const n = Number(v ?? 0);
+  const a = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (a >= 1e7) return `${sign}${(a / 1e7).toFixed(1)} crore`;
+  if (a >= 1e5) return `${sign}${(a / 1e5).toFixed(1)} lakh`;
+  return sign + pkr(Math.round(a)).replace(/\.00$/, '');
+}
+
 /** PKR with South Asian grouping: Rs 12,34,567.00 */
 export function pkr(v: unknown, symbol = true): string {
   const n = Number(v ?? 0);

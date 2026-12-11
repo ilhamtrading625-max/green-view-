@@ -38,6 +38,23 @@ const ur: Record<string, string> = {
   'Last login': 'آخری لاگ اِن',
   Language: 'زبان',
   'Access denied': 'رسائی نہیں',
+  'Gross profit': 'مجموعی منافع',
+  'Assalam-o-Alaikum': 'السلام علیکم',
+  'Sales in the last 30 days': 'پچھلے 30 دن کی فروخت',
+  'No sales recorded in the last 30 days yet': 'پچھلے 30 دن میں ابھی کوئی فروخت درج نہیں',
+  'New sale': 'نئی فروخت',
+  'Receive stock': 'مال وصولی',
+  'Coming soon': 'جلد آ رہا ہے',
+  'Biocos due': 'Biocos کا بقایا',
+  'Customers owe': 'کسٹمرز کے ذمے',
+  'advance held': 'ایڈوانس جمع',
+  'owed to us': 'ہمیں وصول کرنا',
+  'Top products this month': 'اس ماہ سب سے زیادہ بکنے والی',
+  'Best sellers will appear here once sales are entered.': 'فروخت درج ہونے کے بعد یہاں سب سے زیادہ بکنے والی پروڈکٹس نظر آئیں گی۔',
+  More: 'مزید',
+  Menu: 'مینیو',
+  January: 'جنوری', February: 'فروری', March: 'مارچ', April: 'اپریل', May: 'مئی', June: 'جون',
+  July: 'جولائی', August: 'اگست', September: 'ستمبر', October: 'اکتوبر', November: 'نومبر', December: 'دسمبر',
 };
 
 export function t(locale: string, text: string): string {

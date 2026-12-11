@@ -1,59 +1,55 @@
-import Link from 'next/link';
 import { pageGuard, locale } from '@/lib/server/context.ts';
 import { signOut, setLanguage } from '../actions.ts';
 import { t } from '@/lib/i18n.ts';
+import { MENU } from './menu-items.ts';
+import { BottomNav, Icon, SideNav, type NavItem } from './nav.tsx';
 
 export const dynamic = 'force-dynamic';
-
-// Menu items: [label, link, permission needed, ready yet?]
-const MENU: Array<[string, string, string, boolean]> = [
-  ['Dashboard', '/dashboard', 'dashboard.view', true],
-  ['Products', '/products', 'products.view', false],
-  ['Inventory', '/inventory', 'inventory.view', false],
-  ['Purchases', '/purchases', 'purchases.view', false],
-  ['Sales', '/sales', 'sales.view', false],
-  ['Customers', '/customers', 'customers.view', false],
-  ['Distributors', '/distributors', 'distributors.view', false],
-  ['Accounts', '/accounts', 'accounts.view', false],
-  ['Expenses', '/expenses', 'expenses.view', false],
-  ['Reports', '/reports', 'reports.view', false],
-  ['Excel import', '/imports', 'imports.view', false],
-  ['Users', '/users', 'users.view', true],
-  ['Activity log', '/activity', 'activity.view', true],
-];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, perms } = await pageGuard();
   const loc = await locale();
   const isOwner = user.user_type === 'owner';
+  const items: NavItem[] = MENU.filter(([, , p]) => isOwner || perms.has(p))
+    .map(([label, href, , ready, icon]) => ({ href, label: t(loc, label), ready, icon }));
+
+  const langForm = (
+    <form action={setLanguage} className="inline">
+      <input type="hidden" name="locale" value={loc === 'ur' ? 'en' : 'ur'} />
+      <button className="icon-btn" type="submit" aria-label={loc === 'ur' ? 'English' : 'اردو'}>{loc === 'ur' ? 'EN' : 'اردو'}</button>
+    </form>
+  );
+  const outForm = (
+    <form action={signOut} className="inline">
+      <button className="icon-btn" type="submit" aria-label={t(loc, 'Sign out')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+      </button>
+    </form>
+  );
+
   return (
     <div className="shell">
       <aside className="side">
         <div className="brand">
-          <img src="/logo.png" alt="" />
-          <div><b>Green View</b><small>Trading Ltd · Biocos</small></div>
+          <img src="/logo.png" alt="Green View Trading Ltd" />
+          <b>GREEN VIEW</b>
+          <small>TRADING LTD · BIOCOS</small>
         </div>
-        <nav className="nav">
-          {MENU.filter(([, , p]) => isOwner || perms.has(p)).map(([label, href, , ready]) => (
-            <Link key={href} href={href} className={ready ? '' : 'soon'}>{t(loc, label)}</Link>
-          ))}
-        </nav>
+        <SideNav items={items} />
+        <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="who" style={{ flex: 1 }}><Icon name="user" size={16} /> {user.name}</span>
+          {langForm}{outForm}
+        </div>
       </aside>
-      <div className="main">
-        <div className="top">
-          <span className="who">{user.name} · {isOwner ? 'Owner' : 'Staff'}</span>
-          <span>
-            <form action={setLanguage} className="inline">
-              <input type="hidden" name="locale" value={loc === 'ur' ? 'en' : 'ur'} />
-              <button className="btn secondary small" type="submit">{loc === 'ur' ? 'English' : 'اردو'}</button>
-            </form>{' '}
-            <form action={signOut} className="inline">
-              <button className="btn secondary small" type="submit">{t(loc, 'Sign out')}</button>
-            </form>
-          </span>
-        </div>
-        {children}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <header className="mobile-head">
+          <img src="/logo.png" alt="Green View Trading Ltd" />
+          <span className="t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></span>
+          {langForm}{outForm}
+        </header>
+        <main className="main">{children}</main>
       </div>
+      <BottomNav items={items} moreLabel={t(loc, 'More')} />
     </div>
   );
 }

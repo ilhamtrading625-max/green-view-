@@ -15,6 +15,7 @@ export default async function Portal() {
     <main className="auth">
       <div className="card">
         <img className="logo" src="/logo.png" alt="" />
+        <div className="brand-t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></div>
         <h1>{dist?.business_name || dist?.name}</h1>
         <p>Welcome, {user.name}. Your stock, orders and account statement will appear here.</p>
         <form action={signOut}><button className="btn secondary" type="submit">Sign out</button></form>
