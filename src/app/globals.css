@@ -485,3 +485,8 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
   .site-lang, .site-login { height: 36px; font-size: 13px; padding: 0 12px; }
   .s-hcard { min-height: 190px; }
 }
+@media (max-width: 600px) {
+  .s-hcard { min-height: 0; }
+  .s-hero { padding: 8px 10px 6px; }
+  .s-hero + .s-sec { padding-top: 10px; }
+}
