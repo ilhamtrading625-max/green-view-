@@ -64,7 +64,10 @@ async function opening(form: FormData): Promise<void> {
 const PKR = (v: number) => `PKR ${amt(v, false).replace(/\.00$/, '')}`;
 const AFN = (v: number) => amt(v).replace(/\.00$/, '');
 
-export default async function Biocos({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string; show?: string; year?: string }> }) {
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const M = (v: number) => `${(v / 1e6).toFixed(2)} M`;
+
+export default async function Biocos({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string; show?: string; year?: string; form?: string }> }) {
   const { user, perms } = await pageGuard('suppliers.view');
   const sp = await searchParams;
   const loc = await locale();
@@ -75,145 +78,149 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
   const canPay = owner || perms.has('payments.create');
   const canOpen = (owner || perms.has('accounts.opening_balance')) && st.length === 0;
   const canUpload = owner || perms.has('imports.upload');
-  const TYPE: Record<string, string> = { invoice: t(loc, 'Purchase'), receipt: t(loc, 'Payment'), credit_note: t(loc, 'Credit note'), credit_adjustment: t(loc, 'Credit adjustment') };
-  const unrealised = acct.owedBaseToday === null ? null : acct.owedBaseToday - acct.owedBase;
   const channelLabel: Record<Channel, string> = { hawala: t(loc, 'Hawala'), sarafi: t(loc, 'Sarafi (money changer)'), bank: t(loc, 'Bank'), cash: t(loc, 'Cash') };
 
-  // Filters and year groups for the imported Biocos history.
-  const show = ['purchases', 'payments', 'credits'].includes(sp.show ?? '') ? sp.show! : 'all';
-  const keep = (type: string) => show === 'all' || (show === 'purchases' && type === 'invoice') || (show === 'payments' && type === 'receipt') || (show === 'credits' && (type === 'credit_note' || type === 'credit_adjustment'));
-  const total = { purchases: 0, payments: 0, credits: 0, invoices: 0, receipts: 0 };
-  const years = new Map<string, { purchases: number; payments: number; credits: number; closing: number; docs: typeof history }>();
-  for (const d of [...history].reverse()) { // oldest first so the last one sets the year's closing balance
+  // Year totals (for the chart) and filters.
+  const years = new Map<string, { purchases: number; payments: number; credits: number; closing: number }>();
+  for (const d of [...history].reverse()) {
     const y = d.date.slice(0, 4);
-    const e = years.get(y) ?? { purchases: 0, payments: 0, credits: 0, closing: 0, docs: [] as typeof history };
-    if (d.doc_type === 'invoice') { e.purchases += d.debit; total.purchases += d.debit; total.invoices++; }
-    else if (d.doc_type === 'receipt') { e.payments += d.credit; total.payments += d.credit; total.receipts++; }
-    else { e.credits += d.credit; total.credits += d.credit; }
+    const e = years.get(y) ?? { purchases: 0, payments: 0, credits: 0, closing: 0 };
+    if (d.doc_type === 'invoice') e.purchases += d.debit; else if (d.doc_type === 'receipt') e.payments += d.credit; else e.credits += d.credit;
     e.closing = d.balance;
     years.set(y, e);
   }
-  for (const d of history) years.get(d.date.slice(0, 4))!.docs.push(d); // newest first inside each year
-  const yearList = [...years.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-  const live = st.filter((r) => !r.memo.startsWith('Opening balance'));
+  const yearKeys = [...years.keys()].sort();
+  const maxBar = Math.max(1, ...[...years.values()].flatMap((e) => [e.purchases, e.payments]));
   const yearSel = /^\d{4}$/.test(sp.year ?? '') && years.has(sp.year!) ? sp.year! : '';
-  const href = (sh: string, yr: string) => {
+  const show = ['purchases', 'payments', 'credits'].includes(sp.show ?? '') ? sp.show! : 'all';
+  const kind = (type: string) => (type === 'invoice' ? 'purchases' : type === 'receipt' ? 'payments' : 'credits');
+  const inYear = history.filter((d) => !yearSel || d.date.startsWith(yearSel));
+  const counts = { purchases: 0, payments: 0, credits: 0 } as Record<string, number>;
+  for (const d of inYear) counts[kind(d.doc_type)]++;
+  const shown = inYear.filter((d) => show === 'all' || kind(d.doc_type) === show);
+  const months: Array<{ key: string; docs: typeof history }> = [];
+  for (const d of shown) {
+    const key = d.date.slice(0, 7);
+    if (!months.length || months[months.length - 1].key !== key) months.push({ key, docs: [] });
+    months[months.length - 1].docs.push(d);
+  }
+  const href = (sh: string, yr: string, form = '') => {
     const q = new URLSearchParams();
     if (sh !== 'all') q.set('show', sh);
     if (yr) q.set('year', yr);
+    if (form) q.set('form', form);
     const qs = q.toString();
-    return `/biocos${qs ? `?${qs}` : ''}`;
+    return `/biocos${qs ? `?${qs}` : ''}${form ? `#${form}` : ''}`;
   };
-  const chip = (key: string, label: string) => <Link key={key} href={href(key, yearSel)} className={show === key ? 'on' : ''}>{label}</Link>;
-  const yearChip = (yr: string, label: string) => <Link key={yr || 'all-years'} href={href(show, yr)} className={yearSel === yr ? 'on' : ''}>{label}</Link>;
+  const live = st.filter((r) => !r.memo.startsWith('Opening balance'));
+  const TITLE: Record<string, string> = { invoice: t(loc, 'Purchase'), receipt: t(loc, 'Payment received by Biocos'), credit_note: t(loc, 'Credit note'), credit_adjustment: t(loc, 'Credit adjustment') };
 
   return (
-    <>
-      <div className="top">
-        <h1 style={{ margin: 0 }}>{t(loc, 'Biocos account')}</h1>
-        <Link className="btn secondary small" href="/rates">{t(loc, 'Exchange rates')}</Link>
+    <div className="bx">
+      <div className="bx-head">
+        <h1>{t(loc, 'Biocos account')}</h1>
+        <Link className="bx-rates" href="/rates">{t(loc, 'Rates')}</Link>
       </div>
       {sp.error && <div className="alert error">{sp.error}</div>}
       {sp.ok && <div className="alert ok">{sp.ok}</div>}
 
-      <div className="tiles" style={{ marginTop: 0 }}>
-        <div className="tile">
-          <span className="lbl">{acct.owedFc >= 0 ? t(loc, 'We owe Biocos') : t(loc, 'Our advance with Biocos')}</span>
-          <span className="val money">{PKR(Math.abs(acct.owedFc))}</span>
-          <span className="note">{t(loc, 'Matches the Biocos statement')}</span>
-        </div>
-        <div className="tile">
-          <span className="lbl">{t(loc, 'In our books')} (AFN)</span>
-          <span className="val money">{AFN(Math.abs(acct.owedBase))}</span>
-          <span className="note">{t(loc, 'At the rates of the bills')}</span>
-        </div>
-        {unrealised !== null && Math.abs(unrealised) >= 0.01 && (
-          <div className="tile">
-            <span className="lbl">{unrealised > 0 ? t(loc, 'Rate change would cost') : t(loc, 'Rate change would save')}</span>
-            <span className="val money">{AFN(Math.abs(unrealised))}</span>
-            <span className="note">{t(loc, 'If paid today, not yet booked')}</span>
-          </div>
-        )}
+      <section className="bx-balance">
+        <span>{acct.owedFc >= 0 ? t(loc, 'Balance we owe') : t(loc, 'Our advance with Biocos')}</span>
+        <b className="money">PKR {amt(Math.abs(acct.owedFc), false)}</b>
+        <small className="money">AFN {amt(Math.abs(acct.owedBase), false)} {t(loc, 'in our books')}{acct.latestRate ? ` · 1,000 PKR = ${(acct.latestRate.rate * 1000).toFixed(2)} AFN` : ''}</small>
+      </section>
+      <div className="bx-actions">
+        {canPay && <Link className="btn" href={href(show, yearSel, 'pay')}>{t(loc, 'Record payment')}</Link>}
+        {canUpload && <Link className="btn soft" href={href(show, yearSel, 'import')}>{t(loc, 'Import statement')}</Link>}
       </div>
 
-      {history.length > 0 && (
-        <>
-          {(() => {
-            const ys = yearSel ? years.get(yearSel)! : null;
-            return (
-              <div className="sumbar">
-                <div><span>{t(loc, 'Total purchases')}{ys ? ` · ${yearSel}` : ''}</span><b className="money">{PKR(ys ? ys.purchases : total.purchases)}</b>{!ys && <small>{total.invoices} {t(loc, 'invoices')}</small>}</div>
-                <div><span>{t(loc, 'Total paid')}{ys ? ` · ${yearSel}` : ''}</span><b className="money">{PKR(ys ? ys.payments : total.payments)}</b>{!ys && <small>{total.receipts} {t(loc, 'payments')}</small>}</div>
-                <div><span>{t(loc, 'Credit notes / adj.')}</span><b className="money">{PKR(ys ? ys.credits : total.credits)}</b></div>
-                <div><span>{ys ? `${t(loc, 'Balance')} · ${yearSel}` : t(loc, 'Balance per statement')}</span><b className="money">{PKR(ys ? ys.closing : history[0].balance)}</b>{!ys && <small>{history[0].date}</small>}</div>
-              </div>
-            );
-          })()}
-          <nav className="s-chips" aria-label={t(loc, 'Year')} style={{ marginTop: 14, marginBottom: 8 }}>
-            {yearChip('', t(loc, 'All years'))}{[...years.keys()].sort().map((y) => yearChip(y, y))}
-          </nav>
-          <nav className="s-chips" aria-label={t(loc, 'Show')}>
-            {chip('all', t(loc, 'All'))}{chip('purchases', t(loc, 'Purchases'))}{chip('payments', t(loc, 'Payments'))}{chip('credits', t(loc, 'Credit notes / adj.'))}
-          </nav>
-        </>
-      )}
-
-      {live.length > 0 && (
-        <section style={{ marginBottom: 18 }}>
-          <h2>{t(loc, 'Entries in this system')}</h2>
-          <div className="list">
-            {[...live].reverse().map((r, i) => {
-              const pk = r.fcCredit - r.fcDebit;
+      {yearKeys.length > 0 && (
+        <section className="bx-chart" aria-label={t(loc, 'Purchases vs paid, by year')}>
+          <div className="bx-chart-head">
+            <h2>{t(loc, 'Purchases vs paid, by year')}</h2>
+            <span className="bx-legend"><i className="bought" />{t(loc, 'Bought')}<i className="paid" />{t(loc, 'Paid')}</span>
+          </div>
+          <div className="bx-bars" style={{ gridTemplateColumns: `repeat(${yearKeys.length}, minmax(0, 1fr))` }}>
+            {yearKeys.map((y) => {
+              const e = years.get(y)!;
               return (
-                <div className="item" key={i} style={r.status === 'reversed' ? { opacity: 0.5 } : undefined}>
-                  <span className="hist-date">{r.date}</span>
-                  <span className="hist-main"><b>{r.entryNo}</b><span className="muted">{r.memo}</span></span>
-                  <span className="hist-amt money">{pk >= 0 ? '+' : '−'}{amt(Math.abs(pk), false)}<span className="muted">{amt(r.balanceFc, false)}</span></span>
-                </div>
+                <Link key={y} href={href(show, yearSel === y ? '' : y)} className={`bx-barcol ${yearSel === y ? 'on' : ''}`} aria-label={`${y}: ${t(loc, 'Bought')} ${M(e.purchases)}, ${t(loc, 'Paid')} ${M(e.payments)}`}>
+                  <i className="bought" style={{ height: `${Math.max(2, (e.purchases / maxBar) * 100)}%` }} />
+                  <i className="paid" style={{ height: `${Math.max(2, (e.payments / maxBar) * 100)}%` }} />
+                </Link>
               );
+            })}
+          </div>
+          <div className="bx-barlabels" style={{ gridTemplateColumns: `repeat(${yearKeys.length}, minmax(0, 1fr))` }}>
+            {yearKeys.map((y) => {
+              const e = years.get(y)!;
+              return <div key={y}><b>{y}</b><span className="money">{M(e.purchases)} / {M(e.payments)}</span><span className="money">{t(loc, 'Balance')} {M(e.closing)}</span></div>;
             })}
           </div>
         </section>
       )}
 
-      {yearList.filter(([y]) => !yearSel || y === yearSel).map(([y, e]) => {
-        const docs = e.docs.filter((d) => keep(d.doc_type));
-        if (!docs.length) return null;
-        return (
-          <section key={y} className="yearblock">
-            <div className="yearhead">
-              <b>{y}</b>
-              <span>{t(loc, 'Purchases')} <b className="money">{amt(e.purchases, false)}</b></span>
-              <span>{t(loc, 'Paid')} <b className="money">{amt(e.payments, false)}</b></span>
-              {e.credits > 0 && <span>{t(loc, 'Credits')} <b className="money">{amt(e.credits, false)}</b></span>}
-              <span>{t(loc, 'Balance')} <b className="money">{amt(e.closing, false)}</b></span>
-            </div>
-            <div className="list">
-              {docs.map((d) => (
-                <details key={d.id} className={`hist t-${d.doc_type}`}>
-                  <summary>
-                    <span className="hist-date">{d.date}</span>
-                    <span className="hist-main"><b>{TYPE[d.doc_type] ?? d.doc_type} · {d.doc_no}</b><span className="muted">{d.doc_type === 'invoice' && d.cartons ? `${d.cartons} ctn · ${d.qty} pcs · ` : ''}{d.particulars}</span></span>
-                    <span className="hist-amt money">{d.debit > 0 ? `+${amt(d.debit, false)}` : `−${amt(d.credit, false)}`}<span className="muted">{t(loc, 'Balance')} {amt(d.balance, false)}</span></span>
-                  </summary>
-                  {d.lines.length > 0 && (
-                    <div className="table-wrap" style={{ margin: '4px 0 12px' }}>
-                      <table>
-                        <thead><tr><th>{t(loc, 'Product')}</th><th className="num">{t(loc, 'Qty')}</th><th className="num">{t(loc, 'Rate')}</th><th className="num">PKR</th></tr></thead>
-                        <tbody>
-                          {d.lines.map((l, i) => l.kind === 'note'
-                            ? <tr key={i}><td colSpan={4} className="muted" style={{ fontSize: 12 }}>{l.name}</td></tr>
-                            : <tr key={i}><td>{l.name}</td><td className="num">{l.cartons !== null ? `${l.cartons} ctn` : ''}{l.qty ? <div className="muted" style={{ fontSize: 12 }}>{l.qty} pcs</div> : null}</td><td className="num money">{l.rate ? amt(l.rate, false) : ''}</td><td className="num money">{amt(l.amount, false)}</td></tr>)}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </details>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      {yearKeys.length > 0 && (
+        <>
+          <nav className="bx-tabs" aria-label={t(loc, 'Year')}>
+            <Link href={href(show, '')} className={!yearSel ? 'on' : ''}>{t(loc, 'All')}</Link>
+            {yearKeys.map((y) => <Link key={y} href={href(show, y)} className={yearSel === y ? 'on' : ''}>{y}</Link>)}
+          </nav>
+          <nav className="bx-kinds" aria-label={t(loc, 'Show')}>
+            <Link href={href('all', yearSel)} className={show === 'all' ? 'on' : ''}>{t(loc, 'All')}</Link>
+            <Link href={href('purchases', yearSel)} className={show === 'purchases' ? 'on' : ''}>{t(loc, 'Purchases')} {counts.purchases}</Link>
+            <Link href={href('payments', yearSel)} className={show === 'payments' ? 'on' : ''}>{t(loc, 'Payments')} {counts.payments}</Link>
+            <Link href={href('credits', yearSel)} className={show === 'credits' ? 'on' : ''}>{t(loc, 'Credits')} {counts.credits}</Link>
+          </nav>
+        </>
+      )}
+
+      {live.length > 0 && !yearSel && show === 'all' && (
+        <section className="bx-month">
+          <h3>{t(loc, 'Entries in this system')}</h3>
+          {[...live].reverse().map((r, i) => {
+            const pk = r.fcCredit - r.fcDebit;
+            return (
+              <div className="bx-row" key={i} style={r.status === 'reversed' ? { opacity: 0.5 } : undefined}>
+                <div><b>{r.entryNo}</b><span>{r.date} · {r.memo}</span></div>
+                <b className={`money ${pk < 0 ? 'minus' : ''}`}>{pk >= 0 ? '+' : '−'}{amt(Math.abs(pk), false).replace(/\.00$/, '')}</b>
+              </div>
+            );
+          })}
+        </section>
+      )}
+
+      {months.map((m) => (
+        <section className="bx-month" key={m.key}>
+          <h3>{t(loc, MONTHS[Number(m.key.slice(5, 7)) - 1])} {m.key.slice(0, 4)}</h3>
+          {m.docs.map((d) => (
+            <details key={d.id} className="bx-doc">
+              <summary className="bx-row">
+                <div>
+                  <b>{TITLE[d.doc_type] ?? d.doc_type}{d.doc_type === 'invoice' ? ` ${d.doc_no}` : ''}</b>
+                  <span>{d.date.slice(8, 10)} {t(loc, MONTHS[Number(d.date.slice(5, 7)) - 1]).slice(0, 3)} · {d.doc_type === 'invoice' && d.cartons ? `${d.cartons} ctn · ${d.qty} pcs` : (d.particulars || d.doc_no)}</span>
+                </div>
+                <span className="bx-amt">
+                  <b className={`money ${d.debit > 0 ? '' : 'minus'}`}>{d.debit > 0 ? `+${amt(d.debit, false).replace(/\.00$/, '')}` : `−${amt(d.credit, false).replace(/\.00$/, '')}`}</b>
+                  <small className="money">{amt(d.balance, false)}</small>
+                </span>
+              </summary>
+              {d.lines.length > 0 && (
+                <div className="table-wrap" style={{ margin: '0 0 12px' }}>
+                  <table>
+                    <thead><tr><th>{t(loc, 'Product')}</th><th className="num">{t(loc, 'Qty')}</th><th className="num">{t(loc, 'Rate')}</th><th className="num">PKR</th></tr></thead>
+                    <tbody>
+                      {d.lines.map((l, i) => l.kind === 'note'
+                        ? <tr key={i}><td colSpan={4} className="muted" style={{ fontSize: 12 }}>{l.name}</td></tr>
+                        : <tr key={i}><td>{l.name}</td><td className="num">{l.cartons !== null ? `${l.cartons} ctn` : ''}{l.qty ? <div className="muted" style={{ fontSize: 12 }}>{l.qty} pcs</div> : null}</td><td className="num money">{l.rate ? amt(l.rate, false) : ''}</td><td className="num money">{amt(l.amount, false)}</td></tr>)}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </details>
+          ))}
+        </section>
+      ))}
 
       {history.length === 0 && st.length === 0 && (
         <div className="card"><p className="empty">{t(loc, 'No entries yet. Import the Biocos statement or enter the opening balance below.')}</p></div>
@@ -221,7 +228,7 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
 
       <section style={{ marginTop: 24, display: 'grid', gap: 12 }}>
         {canPay && (
-          <details className="card actionbox">
+          <details className="card actionbox" id="pay" open={sp.form === 'pay'}>
             <summary><b>＋ {t(loc, 'Record payment to Biocos')}</b></summary>
             <form action={pay} className="form" style={{ marginTop: 14 }}>
               <div className="grid2">
@@ -249,7 +256,7 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
         )}
 
         {canOpen && (
-          <details className="card actionbox">
+          <details className="card actionbox" id="opening" open={sp.form === 'opening'}>
             <summary><b>{t(loc, 'Opening balance with Biocos')}</b></summary>
             <form action={opening} className="form" style={{ marginTop: 14 }}>
               <p className="muted" style={{ margin: 0 }}>{t(loc, 'The amount on the Biocos statement on the day you start using this system. Enter it once.')}</p>
@@ -269,7 +276,7 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
         )}
 
         {canUpload && (
-          <details className="card actionbox">
+          <details className="card actionbox" id="import" open={sp.form === 'import'}>
             <summary><b>{t(loc, 'Import Biocos statement (history)')}</b></summary>
             <form action={uploadStatement} className="form" style={{ marginTop: 14 }} encType="multipart/form-data">
               <p className="muted" style={{ margin: 0 }}>{t(loc, 'Upload the statement file (.csv). You will see a full check before anything is saved.')}</p>
@@ -279,6 +286,6 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
           </details>
         )}
       </section>
-    </>
+    </div>
   );
 }

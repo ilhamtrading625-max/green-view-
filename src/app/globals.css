@@ -314,3 +314,51 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 .hist.t-receipt .hist-amt, .hist.t-credit_note .hist-amt, .hist.t-credit_adjustment .hist-amt { color: var(--green-ink); }
 .actionbox summary { cursor: pointer; list-style: none; }
 .actionbox summary::-webkit-details-marker { display: none; }
+
+/* ── Biocos account (design B) ── */
+.bx { display: flex; flex-direction: column; gap: 16px; }
+.bx-head { display: flex; align-items: center; gap: 12px; }
+.bx-head h1 { margin: 0; flex: 1; font-size: 22px; }
+.bx-rates { font-size: 13px; font-weight: 700; text-decoration: none; border: 1px solid #cfe0d6; border-radius: 10px; padding: 8px 12px; background: #fff; }
+.bx-balance { display: flex; flex-direction: column; gap: 4px; }
+.bx-balance span { font-size: 13px; color: var(--muted); }
+.bx-balance b { font-size: clamp(26px, 8vw, 34px); font-weight: 800; letter-spacing: -.8px; line-height: 1.15; }
+.bx-balance small { font-size: 14px; color: var(--muted); }
+.bx-actions { display: flex; gap: 10px; }
+.bx-actions .btn { flex: 1; text-align: center; }
+.btn.soft { background: #e3f3e9; color: var(--green); }
+.btn.soft:hover { background: #d3ebdc; color: var(--green-dark); }
+.bx-chart { background: #fff; border: 1px solid #e3ebe6; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.bx-chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bx-chart-head h2 { margin: 0; font-size: 15px; }
+.bx-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.bx-legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-inline-start: 6px; }
+.bx-legend i.bought, .bx-barcol i.bought { background: #9fc9af; }
+.bx-legend i.paid, .bx-barcol i.paid { background: var(--green); }
+.bx-bars { display: grid; gap: 14px; height: 150px; align-items: end; border-bottom: 1px solid #e3ebe6; padding-bottom: 2px; }
+.bx-barcol { display: flex; gap: 5px; align-items: flex-end; justify-content: center; height: 100%; border-radius: 10px; padding-top: 6px; }
+.bx-barcol i { width: 28px; border-radius: 6px 6px 0 0; display: block; }
+.bx-barcol.on { background: #f1f8f3; }
+.bx-barlabels { display: grid; gap: 14px; text-align: center; font-size: 11px; color: var(--muted); }
+.bx-barlabels div { display: flex; flex-direction: column; gap: 1px; }
+.bx-barlabels b { color: var(--ink); font-size: 14px; }
+.bx-tabs { display: flex; border-bottom: 1px solid #e3ebe6; }
+.bx-tabs a { flex: 1; text-align: center; padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; }
+.bx-tabs a.on { color: var(--green); font-weight: 800; border-bottom-color: var(--green); }
+.bx-kinds { display: flex; gap: 8px; flex-wrap: wrap; margin-top: -6px; }
+.bx-kinds a { padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; background: #eaf0ec; color: var(--ink); text-decoration: none; }
+.bx-kinds a.on { background: var(--ink); color: #fff; font-weight: 700; }
+.bx-month { background: #fff; border-radius: 18px; padding: 4px 14px; }
+.bx-month h3 { margin: 10px 0 2px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.bx-row { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #eef3f0; align-items: flex-start; }
+.bx-month > :last-child, .bx-month > :last-child .bx-row { border-bottom: 0; }
+.bx-row > div { display: flex; flex-direction: column; min-width: 0; }
+.bx-row > div b { font-size: 14px; }
+.bx-row > div span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bx-amt { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.bx-amt b, .bx-row > b { font-size: 15px; }
+.bx-amt small { font-size: 11px; color: var(--muted); }
+.money.minus { color: #1d6b3d; }
+.bx-doc summary { list-style: none; cursor: pointer; }
+.bx-doc summary::-webkit-details-marker { display: none; }
+.bx-doc[open] > summary { border-bottom-color: transparent; }
