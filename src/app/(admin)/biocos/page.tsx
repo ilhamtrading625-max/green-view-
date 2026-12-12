@@ -64,7 +64,7 @@ async function opening(form: FormData): Promise<void> {
 const PKR = (v: number) => `PKR ${amt(v, false).replace(/\.00$/, '')}`;
 const AFN = (v: number) => amt(v).replace(/\.00$/, '');
 
-export default async function Biocos({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string; show?: string }> }) {
+export default async function Biocos({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string; show?: string; year?: string }> }) {
   const { user, perms } = await pageGuard('suppliers.view');
   const sp = await searchParams;
   const loc = await locale();
@@ -96,7 +96,16 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
   for (const d of history) years.get(d.date.slice(0, 4))!.docs.push(d); // newest first inside each year
   const yearList = [...years.entries()].sort((a, b) => b[0].localeCompare(a[0]));
   const live = st.filter((r) => !r.memo.startsWith('Opening balance'));
-  const chip = (key: string, label: string) => <Link key={key} href={key === 'all' ? '/biocos' : `/biocos?show=${key}`} className={show === key ? 'on' : ''}>{label}</Link>;
+  const yearSel = /^\d{4}$/.test(sp.year ?? '') && years.has(sp.year!) ? sp.year! : '';
+  const href = (sh: string, yr: string) => {
+    const q = new URLSearchParams();
+    if (sh !== 'all') q.set('show', sh);
+    if (yr) q.set('year', yr);
+    const qs = q.toString();
+    return `/biocos${qs ? `?${qs}` : ''}`;
+  };
+  const chip = (key: string, label: string) => <Link key={key} href={href(key, yearSel)} className={show === key ? 'on' : ''}>{label}</Link>;
+  const yearChip = (yr: string, label: string) => <Link key={yr || 'all-years'} href={href(show, yr)} className={yearSel === yr ? 'on' : ''}>{label}</Link>;
 
   return (
     <>
@@ -118,11 +127,6 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
           <span className="val money">{AFN(Math.abs(acct.owedBase))}</span>
           <span className="note">{t(loc, 'At the rates of the bills')}</span>
         </div>
-        <div className="tile">
-          <span className="lbl">{t(loc, "At today's rate")}</span>
-          <span className="val money">{acct.owedBaseToday === null ? '—' : AFN(Math.abs(acct.owedBaseToday))}</span>
-          <span className="note">{acct.latestRate ? `1,000 PKR = ${(acct.latestRate.rate * 1000).toFixed(2)} AFN (${acct.latestRate.date})` : t(loc, 'No rate entered yet.')}</span>
-        </div>
         {unrealised !== null && Math.abs(unrealised) >= 0.01 && (
           <div className="tile">
             <span className="lbl">{unrealised > 0 ? t(loc, 'Rate change would cost') : t(loc, 'Rate change would save')}</span>
@@ -134,13 +138,21 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
 
       {history.length > 0 && (
         <>
-          <div className="sumbar">
-            <div><span>{t(loc, 'Total purchases')}</span><b className="money">{PKR(total.purchases)}</b><small>{total.invoices} {t(loc, 'invoices')}</small></div>
-            <div><span>{t(loc, 'Total paid')}</span><b className="money">{PKR(total.payments)}</b><small>{total.receipts} {t(loc, 'payments')}</small></div>
-            <div><span>{t(loc, 'Credit notes / adj.')}</span><b className="money">{PKR(total.credits)}</b></div>
-            <div><span>{t(loc, 'Balance per statement')}</span><b className="money">{PKR(history[0].balance)}</b><small>{history[0].date}</small></div>
-          </div>
-          <nav className="s-chips" aria-label={t(loc, 'Show')} style={{ marginTop: 14 }}>
+          {(() => {
+            const ys = yearSel ? years.get(yearSel)! : null;
+            return (
+              <div className="sumbar">
+                <div><span>{t(loc, 'Total purchases')}{ys ? ` · ${yearSel}` : ''}</span><b className="money">{PKR(ys ? ys.purchases : total.purchases)}</b>{!ys && <small>{total.invoices} {t(loc, 'invoices')}</small>}</div>
+                <div><span>{t(loc, 'Total paid')}{ys ? ` · ${yearSel}` : ''}</span><b className="money">{PKR(ys ? ys.payments : total.payments)}</b>{!ys && <small>{total.receipts} {t(loc, 'payments')}</small>}</div>
+                <div><span>{t(loc, 'Credit notes / adj.')}</span><b className="money">{PKR(ys ? ys.credits : total.credits)}</b></div>
+                <div><span>{ys ? `${t(loc, 'Balance')} · ${yearSel}` : t(loc, 'Balance per statement')}</span><b className="money">{PKR(ys ? ys.closing : history[0].balance)}</b>{!ys && <small>{history[0].date}</small>}</div>
+              </div>
+            );
+          })()}
+          <nav className="s-chips" aria-label={t(loc, 'Year')} style={{ marginTop: 14, marginBottom: 8 }}>
+            {yearChip('', t(loc, 'All years'))}{[...years.keys()].sort().map((y) => yearChip(y, y))}
+          </nav>
+          <nav className="s-chips" aria-label={t(loc, 'Show')}>
             {chip('all', t(loc, 'All'))}{chip('purchases', t(loc, 'Purchases'))}{chip('payments', t(loc, 'Payments'))}{chip('credits', t(loc, 'Credit notes / adj.'))}
           </nav>
         </>
@@ -164,7 +176,7 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
         </section>
       )}
 
-      {yearList.map(([y, e]) => {
+      {yearList.filter(([y]) => !yearSel || y === yearSel).map(([y, e]) => {
         const docs = e.docs.filter((d) => keep(d.doc_type));
         if (!docs.length) return null;
         return (

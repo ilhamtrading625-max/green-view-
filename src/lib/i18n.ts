@@ -167,6 +167,7 @@ const fa: Record<string, string> = {
   payments: 'پرداخت',
   'Balance per statement': 'مانده طبق صورت‌حساب',
   Show: 'نمایش',
+  'All years': 'همه سال‌ها',
   'Entries in this system': 'ثبت‌ها در این سیستم',
   Paid: 'پرداخت',
   Credits: 'بستانکاری',
