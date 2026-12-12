@@ -490,3 +490,9 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
   .s-hero { padding: 8px 10px 6px; }
   .s-hero + .s-sec { padding-top: 10px; }
 }
+@media (max-width: 600px) {
+  .s-hcard { padding-top: 10px; padding-bottom: 10px; }
+  .s-hero + .s-sec { padding-top: 6px; }
+  .s-chips-scroll { margin-bottom: 10px; }
+  .pgrid { row-gap: 14px; }
+}
