@@ -81,8 +81,12 @@ export async function seed(db: Db): Promise<void> {
     }
 
     for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
-      if (!(await tx.one('SELECT id FROM settings WHERE key_name = ?', [k]))) {
+      const row = await tx.one<{ value: string | null }>('SELECT value FROM settings WHERE key_name = ?', [k]);
+      if (!row) {
         await insert(tx, 'settings', { key_name: k, value: v, updated_at: now });
+      } else if (k.startsWith('company_') && !String(row.value ?? '').trim() && v) {
+        // Company contact details were blank: fill them once (the owner can still change them in Settings).
+        await tx.run('UPDATE settings SET value = ?, updated_at = ? WHERE key_name = ?', [v, now, k]);
       }
     }
 
