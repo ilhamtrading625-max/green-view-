@@ -109,13 +109,36 @@ export async function fetchBiocosPictures(db: Db, actor: User, opts: { replace?:
   const bytesCache = new Map<string, Promise<Uint8Array>>();
   const headers = { 'User-Agent': 'GreenViewERP/1.0 (authorised Biocos distributor)' };
 
+  // The whole product list of the shop, read once and only if needed.
+  let listing: Promise<any[]> | null = null;
+  const catalogue = () => {
+    listing ??= (async () => {
+      const all: any[] = [];
+      for (let page = 1; page <= 5; page++) {
+        const r = await get(`${BIOCOS_SITE}/products.json?limit=250&page=${page}`, { signal: AbortSignal.timeout(30000), headers });
+        if (!r.ok) break;
+        const items = ((await r.json())?.products ?? []) as any[];
+        all.push(...items);
+        if (items.length < 250) break;
+      }
+      return all;
+    })();
+    return listing;
+  };
+
   // All pictures of a product page, best first, each at two sizes.
   const srcFor = (handle: string) => {
     if (!srcCache.has(handle)) {
       srcCache.set(handle, (async () => {
         const r = await get(`${BIOCOS_SITE}/products/${encodeURIComponent(handle)}.json`, { signal: AbortSignal.timeout(20000), headers });
-        if (!r.ok) throw new Error(`Biocos page not found (${r.status})`);
-        const j = await r.json();
+        let j: any;
+        if (r.ok) j = await r.json();
+        else {
+          // Some products have no page of their own but are in the shop's product list.
+          const found = (await catalogue()).find((x: any) => x?.handle === handle);
+          if (!found) throw new Error(`Biocos page not found (${r.status})`);
+          j = { product: found };
+        }
         const srcs = [j?.product?.image?.src, ...((j?.product?.images ?? []) as Array<{ src?: string }>).map((i) => i?.src)]
           .filter((x): x is string => typeof x === 'string' && x.length > 0);
         if (typeof j?.product?.body_html === 'string') bodyCache.set(handle, htmlToText(j.product.body_html));
