@@ -460,3 +460,17 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
   .pcard-price { font-size: 11px; padding: 2px 8px; }
   #products { scroll-margin-top: 80px; }
 }
+
+/* Phones: a bigger hero board again, so only the first two products fit above the bottom menu */
+@media (max-width: 600px) {
+  .s-hero { padding: 14px 10px 12px; }
+  .s-hcard { min-height: 205px; gap: 10px; padding: 14px 12px 14px 18px; border-radius: 16px; }
+  .s-hero .s-htext h1 { font-size: 19px; line-height: 1.22; }
+  .s-hsub { font-size: 10.5px; padding: 2px 10px; margin-top: 2px; }
+  .s-hero .s-htext p { font-size: 13px; line-height: 1.4; margin-top: 4px; }
+  .s-hlogos { gap: 8px; padding-inline-start: 10px; }
+  .s-hlogo-gv { width: 66px; height: 66px; border-width: 3px; }
+  .s-hlogo-bc { width: 88px; }
+  .s-hero + .s-sec { padding-top: 14px; }
+  .s-chips-scroll { margin-bottom: 12px; }
+}
