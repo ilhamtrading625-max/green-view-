@@ -474,3 +474,14 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
   .s-hero + .s-sec { padding-top: 14px; }
   .s-chips-scroll { margin-bottom: 12px; }
 }
+
+/* Phones: header back to a comfortable size; hero board trimmed so the first two products end just above the bottom menu */
+@media (max-width: 600px) {
+  .site-head { padding: calc(12px + env(safe-area-inset-top)) 14px 10px; }
+  .site-brand { gap: 12px; }
+  .site-brand > img { width: 58px; height: 58px; border-width: 3px; }
+  .site-brand b { font-size: 18px; }
+  .site-brand small { font-size: 12px; }
+  .site-lang, .site-login { height: 36px; font-size: 13px; padding: 0 12px; }
+  .s-hcard { min-height: 190px; }
+}
