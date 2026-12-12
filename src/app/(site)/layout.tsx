@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <header className="site-head">
         <Link href="/" className="site-brand">
           <img src="/logo.png" alt="" width={64} height={64} />
-          <span><b>Green View</b><small>Trading Ltd</small><i className="site-biocos"><img src="/biocos-logo.png" alt="Biocos Cosmetics" width={68} height={32} /></i></span>
+          <span><b>Green View</b><small>Trading Ltd</small></span>
         </Link>
         <div className="site-actions">
           <LangSwitch current={loc} className="site-lang" />
