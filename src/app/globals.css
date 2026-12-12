@@ -373,3 +373,21 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 .s-biocos { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px auto 14px; background: #fff; border: 1.5px solid #d6e9dc; border-radius: 16px; padding: 10px 22px 12px; box-shadow: 0 4px 14px rgba(0,60,25,.08); }
 .s-biocos span { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--green-ink); }
 .s-biocos img { height: 58px; width: auto; display: block; }
+
+/* Compact website header + hero on phones, so products show on the first screen */
+@media (max-width: 600px) {
+  .site-nav a { font-size: 14px; padding: 5px 8px; }
+  .site-head { padding-bottom: 4px; row-gap: 6px; }
+  .s-hero { padding: 14px 16px 16px; }
+  .s-hero-in { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px 12px; text-align: start; }
+  .s-hero-logo { width: 64px; height: 64px; border-width: 3px; box-shadow: 0 4px 12px rgba(0,60,25,.2); }
+  .s-hero h1 { font-size: 20px; margin: 0; letter-spacing: -.3px; }
+  .s-biocos { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; margin: 0; padding: 6px 14px; border-radius: 12px; }
+  .s-biocos span { font-size: 9.5px; letter-spacing: .4px; text-align: start; max-width: 120px; line-height: 1.3; }
+  .s-biocos img { height: 34px; }
+  .s-hero p { grid-column: 1 / -1; font-size: 14px; text-align: center; }
+  .s-hero-cta { grid-column: 1 / -1; margin-top: 0; flex-wrap: nowrap; }
+  .s-hero-cta .s-btn { flex: 1; min-height: 40px; padding: 8px 12px; font-size: 14px; border-radius: 12px; }
+  .s-hero + .s-sec { padding-top: 14px; }
+  .s-sec h2 { font-size: 19px; margin: 0 0 10px; }
+}
