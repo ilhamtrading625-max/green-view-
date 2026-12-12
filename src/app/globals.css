@@ -184,7 +184,7 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 /* ── Public website ── */
 .site { min-height: 100vh; display: flex; flex-direction: column; background: #fff; }
 .site main { flex: 1; }
-.site-head { position: sticky; top: 0; z-index: 20; background: var(--green); color: #fff; display: flex; align-items: center; gap: 12px 20px; padding: calc(12px + env(safe-area-inset-top)) 20px 10px; flex-wrap: wrap; }
+.site-head { position: sticky; top: 0; z-index: 20; background: var(--green); color: #fff; display: flex; align-items: center; gap: 10px 20px; padding: calc(12px + env(safe-area-inset-top)) 20px 6px; flex-wrap: wrap; border-bottom: 3px solid var(--yellow); box-shadow: 0 4px 14px rgba(0,60,25,.15); }
 .site-brand { display: flex; align-items: center; gap: 16px; color: #fff; text-decoration: none; min-width: 0; }
 .site-brand:hover { color: #fff; }
 .site-brand img { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); flex: none; }
@@ -192,10 +192,10 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 .site-brand b { font-size: 19px; font-weight: 800; line-height: 1.15; }
 .site-brand small { font-size: 12px; color: var(--yellow); font-weight: 600; }
 .site-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
-.site-lang, .site-login { font: inherit; font-size: 14px; font-weight: 700; padding: 9px 14px; border-radius: 12px; cursor: pointer; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
-.site-lang { background: rgba(255,255,255,.14); color: #fff; border: 0; }
-.site-login { background: var(--yellow); color: var(--green-dark); border: 0; }
-.site-login:hover { background: #fff; color: var(--green-dark); }
+.site-lang, .site-login { font: inherit; font-size: 13px; font-weight: 700; padding: 0 12px; height: 36px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; line-height: 1; }
+.site-lang { background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid transparent; }
+.site-login { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
+.site-login:hover { background: #fff; color: var(--green); }
 .site-nav { display: flex; gap: 4px; order: 3; width: 100%; justify-content: space-between; max-width: 1120px; margin: 0 auto; }
 .site-nav a { color: #fff; text-decoration: none; font-weight: 600; padding: 8px 10px; border-radius: 10px; }
 .site-nav a:hover { background: rgba(255,255,255,.14); color: #fff; }
@@ -216,11 +216,11 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 .s-btn.light { background: #fff; color: var(--green); }
 .s-btn.light:hover { background: var(--yellow); color: var(--green-dark); }
 .s-btn.outline { background: #fff; color: var(--green); border: 1.5px solid var(--green); }
-.s-hero { background: var(--green); color: #fff; padding: 40px 20px 56px; border-radius: 0 0 36px 36px; }
+.s-hero { background: linear-gradient(180deg, #e8f4ec 0%, #ffffff 100%); color: var(--ink); padding: 36px 20px 44px; }
 .s-hero-in { max-width: 760px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.s-hero-logo { width: 120px; height: 120px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
-.s-hero h1 { font-size: clamp(26px, 6vw, 42px); line-height: 1.15; margin: 4px 0 0; letter-spacing: -.6px; }
-.s-hero p { margin: 0; font-size: 17px; opacity: .9; max-width: 560px; }
+.s-hero-logo { width: 120px; height: 120px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 8px 24px rgba(0,60,25,.22); }
+.s-hero h1 { font-size: clamp(26px, 6vw, 42px); line-height: 1.15; margin: 4px 0 0; letter-spacing: -.6px; color: var(--green-dark); }
+.s-hero p { margin: 0; font-size: 17px; color: #3d5246; max-width: 560px; }
 .s-hero-cta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 .s-sec { max-width: 1120px; margin: 0 auto; padding: 32px 20px; }
 .s-narrow { max-width: 760px; font-size: 16px; }

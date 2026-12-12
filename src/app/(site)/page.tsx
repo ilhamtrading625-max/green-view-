@@ -25,8 +25,8 @@ export default async function Home() {
           <p>{t(loc, 'Genuine Biocos cosmetics for shops, retailers and distributors across Afghanistan.')}</p>
           <div className="s-hero-cta">
             <Link href="/catalogue" className="s-btn">{t(loc, 'View products')}</Link>
-            {wa ? <a href={wa} className="s-btn light" target="_blank" rel="noopener">{t(loc, 'Order on WhatsApp')}</a>
-              : <Link href="/contact" className="s-btn light">{t(loc, 'Contact us')}</Link>}
+            {wa ? <a href={wa} className="s-btn outline" target="_blank" rel="noopener">{t(loc, 'Order on WhatsApp')}</a>
+              : <Link href="/contact" className="s-btn outline">{t(loc, 'Contact us')}</Link>}
           </div>
         </div>
       </section>
