@@ -496,3 +496,10 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
   .s-chips-scroll { margin-bottom: 10px; }
   .pgrid { row-gap: 14px; }
 }
+
+/* WhatsApp button on the product page */
+.s-wa { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; padding: 12px 18px; border-radius: 16px; background: #25d366; color: #fff; text-decoration: none; box-shadow: 0 6px 18px rgba(37,211,102,.35); max-width: 420px; }
+.s-wa:hover { background: #1ebe5a; color: #fff; }
+.s-wa span { display: flex; flex-direction: column; line-height: 1.2; }
+.s-wa b { font-size: 17px; }
+.s-wa small { font-size: 13px; opacity: .92; }

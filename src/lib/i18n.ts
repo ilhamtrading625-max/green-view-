@@ -167,6 +167,7 @@ const fa: Record<string, string> = {
   payments: 'پرداخت',
   'Balance per statement': 'مانده طبق صورت‌حساب',
   Show: 'نمایش',
+  'Ask on WhatsApp': 'پرسیدن در واتس‌اپ',
   'Fetch from Biocos': 'آوردن از Biocos',
   'Bring them from the official Biocos website.': 'از وب‌سایت رسمی Biocos بیاورید.',
   'without description': 'بدون توضیحات',
