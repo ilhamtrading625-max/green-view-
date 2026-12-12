@@ -42,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <header className="mobile-head">
           <Link href="/" className="logo-link" title="Open website"><img src="/logo.png" alt="Green View Trading Ltd – open website" /></Link>
           <span className="t"><b>Green View</b><small>Trading Ltd · Biocos</small></span>
-          {langForm}{outForm}
+          {langForm}
         </header>
         <main className="main">{children}</main>
       </div>

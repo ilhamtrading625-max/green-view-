@@ -103,6 +103,7 @@ const fa: Record<string, string> = {
   'Activate product': 'فعال کردن محصول',
   'Price history': 'سابقه قیمت',
   'Website inquiries': 'پیام‌های وب‌سایت',
+  Inquiries: 'پیام‌ها',
   'Company details': 'مشخصات شرکت',
   'Mark as handled': 'رسیدگی شد',
   Call: 'تماس',

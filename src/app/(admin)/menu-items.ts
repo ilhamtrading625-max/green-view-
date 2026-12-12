@@ -12,7 +12,7 @@ export const MENU: Array<[string, string, string, boolean, string]> = [
   ['Expenses', '/expenses', 'expenses.view', false, 'receipt'],
   ['Reports', '/reports', 'reports.view', false, 'chart'],
   ['Excel import', '/imports', 'imports.view', false, 'upload'],
-  ['Website inquiries', '/inquiries', 'website.inquiries', true, 'mail'],
+  ['Inquiries', '/inquiries', 'website.inquiries', true, 'mail'],
   ['Users', '/users', 'users.view', true, 'user'],
   ['Activity log', '/activity', 'activity.view', true, 'list'],
   ['Settings', '/settings', 'settings.edit', true, 'gear'],

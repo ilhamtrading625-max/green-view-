@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { pageGuard, locale } from '@/lib/server/context.ts';
 import { t } from '@/lib/i18n.ts';
 import { MENU } from '../menu-items.ts';
+import { signOut } from '../../actions.ts';
 import { Icon } from '../nav.tsx';
 
 export const metadata = { title: 'Menu' };
@@ -23,6 +24,9 @@ export default async function MenuPage() {
           </Link>
         ))}
       </div>
+      <form action={signOut} style={{ marginTop: 24 }}>
+        <button className="btn secondary" type="submit" style={{ width: '100%' }}>{t(loc, 'Sign out')}</button>
+      </form>
     </>
   );
 }
