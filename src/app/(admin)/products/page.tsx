@@ -21,6 +21,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     listCategories(db),
   ]);
   const missingPics = rows.filter((r) => !r.image_id).length;
+  const missingText = rows.filter((r) => !r.has_text).length;
   const seeCost = rows.some((r) => r.purchase_price !== null) || owner || perms.has('products.view_cost');
 
   return (
@@ -33,10 +34,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </span>
       </div>
       {sp.error && <div className="alert error">{sp.error}</div>}
-      {canEdit && missingPics > 0 && (
+      {canEdit && (missingPics > 0 || missingText > 0) && (
         <form action={fetchPicturesFromBiocos} className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '12px 14px' }}>
-          <span style={{ flex: 1, minWidth: 180, fontSize: 14 }}>📷 {missingPics} {t(loc, 'products have no picture. Bring them from the official Biocos website.')}</span>
-          <FetchPicturesButton label={t(loc, 'Fetch Biocos pictures')} busy={t(loc, 'Fetching pictures… (about a minute)')} />
+          <span style={{ flex: 1, minWidth: 180, fontSize: 14 }}>📷 {missingPics} {t(loc, 'without picture')} · 📝 {missingText} {t(loc, 'without description')}. {t(loc, 'Bring them from the official Biocos website.')}</span>
+          <FetchPicturesButton label={t(loc, 'Fetch from Biocos')} busy={t(loc, 'Fetching pictures… (about a minute)')} />
         </form>
       )}
       {sp.ok && <div className="alert ok">{sp.ok}</div>}

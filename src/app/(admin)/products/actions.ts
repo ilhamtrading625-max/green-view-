@@ -119,7 +119,7 @@ export async function fetchPicturesFromBiocos(): Promise<void> {
   try {
     if (!user) throw new BusinessError('unauthenticated', 'Please sign in.');
     const r = await fetchBiocosPictures(await dbReady(), user);
-    msg = `Pictures added: ${r.done.length}.`
+    msg = `Pictures added: ${r.done.length}. Descriptions added: ${r.descriptions}.`
       + (r.skipped.length ? ` Already had a picture: ${r.skipped.length}.` : '')
       + (r.noMatch.length ? ` Not on the Biocos website (add from your phone): ${r.noMatch.join(', ')}.` : '')
       + (r.failed.length ? ` Could not fetch: ${r.failed.map((f) => `${f.name} (${f.reason})`).join(', ')}.` : '');

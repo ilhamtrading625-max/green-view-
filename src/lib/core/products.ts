@@ -227,7 +227,7 @@ export async function setProductStatus(db: Db, actor: User, id: number, status: 
 export interface ProductRow {
   id: number; sku: string; name: string; name_ur: string | null; category: string | null; category_id: number | null;
   unit: string; retail_price: number; distributor_price: number; purchase_price: number | null; min_stock: number;
-  status: string; show_on_website: number; show_price_on_website: number; slug: string; image_id: number | null;
+  status: string; show_on_website: number; show_price_on_website: number; slug: string; image_id: number | null; has_text: boolean;
   barcode: string | null; stock: number;
 }
 
@@ -246,6 +246,7 @@ export async function listProducts(db: Db, actor: User, f: { q?: string; categor
   const rows = await db.all<any>(
     `SELECT p.id, p.sku, p.name, p.name_ur, c.name AS category, p.category_id, p.unit, p.retail_price, p.distributor_price, p.purchase_price,
             p.min_stock, p.status, p.show_on_website, p.show_price_on_website, p.slug,
+            CASE WHEN p.description IS NULL OR p.description = '' THEN 0 ELSE 1 END AS has_text,
             (SELECT MAX(i.id) FROM product_images i WHERE i.product_id = p.id AND i.is_primary = 1) AS image_id,
             (SELECT b.barcode FROM product_barcodes b WHERE b.product_id = p.id AND b.is_primary = 1 LIMIT 1) AS barcode,
             (SELECT COALESCE(SUM(sb.quantity), 0) FROM stock_balances sb JOIN warehouses w ON w.id = sb.warehouse_id
@@ -256,7 +257,7 @@ export async function listProducts(db: Db, actor: User, f: { q?: string; categor
   return rows.map((r) => ({
     ...r, retail_price: Number(r.retail_price), distributor_price: Number(r.distributor_price),
     purchase_price: seeCost ? Number(r.purchase_price) : null, min_stock: Number(r.min_stock), stock: Number(r.stock),
-    image_id: r.image_id ? Number(r.image_id) : null,
+    image_id: r.image_id ? Number(r.image_id) : null, has_text: Number(r.has_text) === 1,
   }));
 }
 

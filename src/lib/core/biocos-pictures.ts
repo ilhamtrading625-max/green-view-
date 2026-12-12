@@ -3,6 +3,9 @@
 import type { Db } from '../db/types.ts';
 import { requirePermission, type User } from './auth.ts';
 import { saveProductImage } from './products.ts';
+import { update } from '../db/types.ts';
+import { audit } from './audit.ts';
+import { nowLocal } from './util.ts';
 
 export const BIOCOS_SITE = 'https://www.biocospk.com';
 
@@ -64,7 +67,27 @@ export const BIOCOS_HANDLES: Record<string, string> = {
 
 type Fetcher = (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<{ ok: boolean; status: number; json(): Promise<any>; arrayBuffer(): Promise<ArrayBuffer> }>;
 
-export interface PictureResult { done: string[]; skipped: string[]; noMatch: string[]; failed: Array<{ name: string; reason: string }> }
+export interface PictureResult { done: string[]; skipped: string[]; noMatch: string[]; failed: Array<{ name: string; reason: string }>; descriptions: number }
+
+/** Biocos page HTML → plain text with paragraph and list breaks (no links, scripts or styles). */
+export function htmlToText(html: string): string {
+  const ent: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…', bull: '•' };
+  return html
+    .replace(/<(script|style|iframe)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<li[^>]*>/gi, '\n• ')
+    .replace(/<br\s*\/?>(?!\n)/gi, '\n')
+    .replace(/<\/(p|div|h[1-6]|ul|ol|tr|table)>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e: string) => {
+      if (e[0] === '#') { const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return Number.isFinite(n) ? String.fromCodePoint(n) : m; }
+      return ent[e.toLowerCase()] ?? m;
+    })
+    .replace(/[ \t\u00a0]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, 4000);
+}
 
 /** A plain JPEG of a sensible size (also turns animated pictures into one still picture). */
 function pictureUrl(src: string, width: number): string {
@@ -78,10 +101,11 @@ function pictureUrl(src: string, width: number): string {
 export async function fetchBiocosPictures(db: Db, actor: User, opts: { replace?: boolean; fetcher?: Fetcher } = {}): Promise<PictureResult> {
   await requirePermission(db, actor, 'products.edit');
   const get: Fetcher = opts.fetcher ?? (globalThis.fetch as unknown as Fetcher);
-  const products = await db.all<{ id: number; name: string; has: number | null }>(
-    `SELECT p.id, p.name, (SELECT MAX(i.id) FROM product_images i WHERE i.product_id = p.id AND i.is_primary = 1) AS has FROM products p WHERE p.status = 'active' ORDER BY p.name`);
-  const res: PictureResult = { done: [], skipped: [], noMatch: [], failed: [] };
-  const srcCache = new Map<string, Promise<string>>();
+  const products = await db.all<{ id: number; name: string; description: string | null; has: number | null }>(
+    `SELECT p.id, p.name, p.description, (SELECT MAX(i.id) FROM product_images i WHERE i.product_id = p.id AND i.is_primary = 1) AS has FROM products p WHERE p.status = 'active' ORDER BY p.name`);
+  const res: PictureResult = { done: [], skipped: [], noMatch: [], failed: [], descriptions: 0 };
+  const srcCache = new Map<string, Promise<string[]>>();
+  const bodyCache = new Map<string, string>();
   const bytesCache = new Map<string, Promise<Uint8Array>>();
   const headers = { 'User-Agent': 'GreenViewERP/1.0 (authorised Biocos distributor)' };
 
@@ -94,6 +118,7 @@ export async function fetchBiocosPictures(db: Db, actor: User, opts: { replace?:
         const j = await r.json();
         const srcs = [j?.product?.image?.src, ...((j?.product?.images ?? []) as Array<{ src?: string }>).map((i) => i?.src)]
           .filter((x): x is string => typeof x === 'string' && x.length > 0);
+        if (typeof j?.product?.body_html === 'string') bodyCache.set(handle, htmlToText(j.product.body_html));
         const uniq = [...new Set(srcs)].slice(0, 4);
         if (!uniq.length) throw new Error('no picture on the Biocos page');
         return uniq.flatMap((x) => [pictureUrl(x, 900), pictureUrl(x, 600)]);
@@ -125,21 +150,32 @@ export async function fetchBiocosPictures(db: Db, actor: User, opts: { replace?:
     throw last;
   };
 
+  const needsPic = (p: { has: number | null }) => !p.has || !!opts.replace;
+  const needsText = (p: { description: string | null }) => !p.description?.trim();
   const todo = products.filter((p) => {
-    if (p.has && !opts.replace) { res.skipped.push(p.name); return false; }
-    if (!BIOCOS_HANDLES[p.name.toUpperCase()]) { res.noMatch.push(p.name); return false; }
-    return true;
+    if (!BIOCOS_HANDLES[p.name.toUpperCase()]) { if (needsPic(p)) res.noMatch.push(p.name); return false; }
+    if (!needsPic(p)) res.skipped.push(p.name);
+    return needsPic(p) || needsText(p);
   });
   // Look up the product pages a few at a time (quick but gentle on the Biocos website); save one by one.
   for (let i = 0; i < todo.length; i += 4) {
     const batch = todo.slice(i, i + 4);
     await Promise.allSettled(batch.map((p) => srcFor(BIOCOS_HANDLES[p.name.toUpperCase()])));
     for (const p of batch) {
-      try {
-        await firstGood(BIOCOS_HANDLES[p.name.toUpperCase()], p.id);
-        res.done.push(p.name);
-      } catch (e) {
-        res.failed.push({ name: p.name, reason: e instanceof Error ? e.message : String(e) });
+      const handle = BIOCOS_HANDLES[p.name.toUpperCase()];
+      if (needsPic(p)) {
+        try {
+          await firstGood(handle, p.id);
+          res.done.push(p.name);
+        } catch (e) {
+          res.failed.push({ name: p.name, reason: e instanceof Error ? e.message : String(e) });
+        }
+      }
+      const text = bodyCache.get(handle);
+      if (needsText(p) && text) {
+        await update(db, 'products', { description: text, updated_at: nowLocal() }, 'id = ?', [p.id]);
+        await audit(db, actor.id, 'product.description_from_biocos', 'products', p.id, null, { handle });
+        res.descriptions++;
       }
     }
   }
