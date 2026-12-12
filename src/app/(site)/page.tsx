@@ -20,10 +20,17 @@ export default async function Home() {
     <>
       <section className="s-hero">
         <div className="s-hero-in">
-          <img src="/logo.png" alt="Green View Trading Ltd" width={120} height={120} className="s-hero-logo" />
-          <h1>{t(loc, c.tagline)}</h1>
-          <div className="s-biocos"><span>{t(loc, 'Authorised distributor in Afghanistan')}</span><img src="/biocos-logo.png" alt="Biocos Cosmetics" width={170} height={80} /></div>
-          <p>{t(loc, 'Genuine Biocos cosmetics for shops, retailers and distributors across Afghanistan.')}</p>
+          <div className="s-hcard">
+            <div className="s-htext">
+              <h1>{t(loc, c.tagline)}</h1>
+              <span className="s-hsub">{t(loc, 'in Afghanistan')}</span>
+              <p>{t(loc, 'Genuine Biocos cosmetics for shops, retailers and distributors across Afghanistan.')}</p>
+            </div>
+            <div className="s-hlogos">
+              <img src="/logo.png" alt="Green View Trading Ltd" width={72} height={72} className="s-hlogo-gv" />
+              <img src="/biocos-logo.png" alt="Biocos Cosmetics" width={96} height={45} className="s-hlogo-bc" />
+            </div>
+          </div>
           <div className="s-hero-cta">
             <Link href="/catalogue" className="s-btn">{t(loc, 'View products')}</Link>
             {wa ? <a href={wa} className="s-btn outline" target="_blank" rel="noopener">{t(loc, 'Order on WhatsApp')}</a>

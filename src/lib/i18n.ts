@@ -167,6 +167,7 @@ const fa: Record<string, string> = {
   payments: 'پرداخت',
   'Balance per statement': 'مانده طبق صورت‌حساب',
   Show: 'نمایش',
+  'in Afghanistan': 'در افغانستان',
   'Authorised distributor in Afghanistan': 'نماینده رسمی در افغانستان',
   'Opening balances': 'مانده‌های ابتدایی',
   'Customers owe us': 'طلب ما از مشتریان',
