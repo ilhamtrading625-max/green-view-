@@ -2,7 +2,7 @@
 // Single source of truth: `npm run schema` writes database/schema.sql for MySQL.
 import { t, type Table } from './schema-builder.ts';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const tables: Table[] = [
   // ───────── Users, access, logs ─────────
@@ -58,6 +58,8 @@ export const tables: Table[] = [
     .audit().unique('sku').unique('slug')),
   t('product_barcodes', (x) => x.id().fk('product_id', 'products', { onDelete: 'CASCADE' }).str('barcode', 64)
     .str('format', 20, { def: 'CODE128' }).bool('is_primary', 1).timestamps().unique('barcode')),
+  t('product_images', (x) => x.id().fk('product_id', 'products', { onDelete: 'CASCADE' }).str('mime', 40)
+    .blob('data').int('size_bytes', { def: 0 }).str('sha256', 64).bool('is_primary', 1).audit().index('product_id', 'is_primary')),
   t('product_price_history', (x) => x.id().fk('product_id', 'products', { onDelete: 'CASCADE' }).str('price_type', 20) // purchase|retail|distributor
     .cost('old_price').cost('new_price').date('effective_from').text('reason').audit()),
 

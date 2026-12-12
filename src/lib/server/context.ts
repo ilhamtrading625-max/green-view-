@@ -1,8 +1,10 @@
 // Server-only helpers: database, current user, permission guards for pages and actions.
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { mysqlDb } from '../db/mysql.ts';
+import { ensureSchema, mysqlDb } from '../db/mysql.ts';
 import type { Db } from '../db/types.ts';
+import { schemaSql } from '../db/schema.ts';
+import { seed } from '../core/seed.ts';
 import { can, permissionsFor, userFromToken, type User } from '../core/auth.ts';
 
 export const SESSION_COOKIE = 'gv_session';
@@ -11,10 +13,35 @@ export function db(): Db {
   return mysqlDb();
 }
 
+const g = globalThis as unknown as { __gvUpgrade?: Promise<void> | null };
+
+/**
+ * Database that is guaranteed up to date: once per server start, creates any tables added
+ * in a newer version and loads new reference data (permissions, settings). Safe to repeat.
+ * Does nothing before first-time setup (no users table yet).
+ */
+export async function dbReady(): Promise<Db> {
+  const d = db();
+  if (!g.__gvUpgrade) {
+    g.__gvUpgrade = (async () => {
+      const hasUsers = await d.one("SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'");
+      if (!hasUsers) { g.__gvUpgrade = null; return; }
+      const statements = schemaSql('mysql').split(/;\s*\n/).map((s) => s.trim()).filter(Boolean);
+      await ensureSchema(d, statements);
+      await seed(d);
+    })().catch((e) => {
+      g.__gvUpgrade = null;
+      throw e;
+    });
+  }
+  await g.__gvUpgrade;
+  return d;
+}
+
 export async function currentUser(): Promise<User | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  return userFromToken(db(), token);
+  return userFromToken(await dbReady(), token);
 }
 
 /** For pages: sends to /login if signed out, shows "no access" if the permission is missing. */

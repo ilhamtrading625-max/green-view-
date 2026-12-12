@@ -2,7 +2,7 @@
 
 export type Dialect = 'mysql' | 'sqlite';
 
-type ColType = 'id' | 'string' | 'text' | 'longtext' | 'int' | 'bigint' | 'bool' | 'date' | 'datetime' | 'json' | 'decimal' | 'fk';
+type ColType = 'id' | 'string' | 'text' | 'longtext' | 'int' | 'bigint' | 'bool' | 'date' | 'datetime' | 'json' | 'decimal' | 'fk' | 'blob';
 
 interface Col {
   name: string;
@@ -39,6 +39,8 @@ export class Table {
   date(n: string, opt: Opt = {}) { return this.add({ name: n, type: 'date', ...opt }); }
   dateTime(n: string, opt: Opt = {}) { return this.add({ name: n, type: 'datetime', ...opt }); }
   json(n: string) { return this.add({ name: n, type: 'json', nullable: true }); }
+  /** Binary data (product pictures), stored in the database so redeploys never lose them. */
+  blob(n: string) { return this.add({ name: n, type: 'blob' }); }
   /** Money: DECIMAL(15,2), default 0 */
   money(n: string) { return this.add({ name: n, type: 'decimal', precision: [15, 2], def: 0 }); }
   /** Quantity: DECIMAL(12,3), default 0 */
@@ -110,6 +112,7 @@ function colSql(c: Col, my: boolean): string {
     json: my ? 'LONGTEXT' : 'TEXT',
     decimal: c.precision ? `DECIMAL(${c.precision[0]},${c.precision[1]})` : 'DECIMAL(15,2)',
     fk: my ? 'BIGINT UNSIGNED' : 'INTEGER',
+    blob: my ? 'MEDIUMBLOB' : 'BLOB',
   };
   let s = `${c.name} ${t[c.type]}${c.nullable ? ' NULL' : ' NOT NULL'}`;
   if (c.def !== undefined) s += ` DEFAULT ${typeof c.def === 'number' ? c.def : `'${String(c.def).replace(/'/g, "''")}'`}`;

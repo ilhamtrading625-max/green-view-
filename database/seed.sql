@@ -1,6 +1,6 @@
 -- Green View Trading Ltd – Business Management System
 -- Reference data: permissions, roles, chart of accounts, provinces, cities, settings
--- Schema version 1. Import in phpMyAdmin into an EMPTY database.
+-- Schema version 2. Import in phpMyAdmin into an EMPTY database.
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -97,11 +97,11 @@ INSERT INTO permissions (id, name, module, action, label, is_sensitive) VALUES
   (89, 'portal.statements', 'portal', 'statements', 'Distributor portal: statements', 0);
 
 INSERT INTO roles (id, name, description, is_system, created_at, updated_at) VALUES
-  (1, 'Accountant', 'View accounts, record payments and expenses, prepare financial reports', 0, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (2, 'Storekeeper', 'Receive stock, manage inventory, scan barcodes', 0, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (3, 'Salesperson', 'Create sales, manage customers, prepare invoices', 0, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (4, 'Purchase Manager', 'Manage purchase records and purchase orders', 0, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (5, 'Distributor', 'Distributor portal: own stock, orders, sales, customers and statements only', 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47');
+  (1, 'Accountant', 'View accounts, record payments and expenses, prepare financial reports', 0, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (2, 'Storekeeper', 'Receive stock, manage inventory, scan barcodes', 0, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (3, 'Salesperson', 'Create sales, manage customers, prepare invoices', 0, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (4, 'Purchase Manager', 'Manage purchase records and purchase orders', 0, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (5, 'Distributor', 'Distributor portal: own stock, orders, sales, customers and statements only', 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09');
 
 INSERT INTO role_permissions (id, role_id, permission_id) VALUES
   (1, 1, 1),
@@ -164,54 +164,54 @@ INSERT INTO role_permissions (id, role_id, permission_id) VALUES
   (58, 5, 89);
 
 INSERT INTO accounts (id, code, name, type, parent_id, is_group, is_system, is_active, party_type, created_at, updated_at) VALUES
-  (1, '1000', 'Assets', 'asset', NULL, 1, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (2, '1100', 'Cash in Hand', 'asset', 1, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (3, '1110', 'Bank Accounts', 'asset', 1, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (4, '1200', 'Customer Receivables', 'asset', 1, 0, 1, 1, 'customer', '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (5, '1210', 'Distributor Accounts', 'asset', 1, 0, 1, 1, 'distributor', '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (6, '1300', 'Inventory', 'asset', 1, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (7, '2000', 'Liabilities', 'liability', NULL, 1, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (8, '2100', 'Supplier Payables (Biocos)', 'liability', 7, 0, 1, 1, 'supplier', '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (9, '2200', 'Customer Advances', 'liability', 7, 0, 1, 1, 'customer', '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (10, '2300', 'Other Payables', 'liability', 7, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (11, '2400', 'Salaries Payable', 'liability', 7, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (12, '3000', 'Equity', 'equity', NULL, 1, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (13, '3100', 'Owner''s Capital', 'equity', 12, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (14, '3200', 'Owner''s Drawings', 'equity', 12, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (15, '3300', 'Retained Earnings', 'equity', 12, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (16, '3900', 'Opening Balance Equity', 'equity', 12, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (17, '4000', 'Income', 'income', NULL, 1, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (18, '4100', 'Sales - Retail', 'income', 17, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (19, '4200', 'Sales - Distributors', 'income', 17, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (20, '4300', 'Sales Returns', 'income', 17, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (21, '4310', 'Discounts Allowed', 'income', 17, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (22, '4400', 'Delivery Charges Collected', 'income', 17, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (23, '4900', 'Other Income', 'income', 17, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (24, '5000', 'Cost of Sales', 'expense', NULL, 1, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (25, '5100', 'Cost of Goods Sold', 'expense', 24, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (26, '5200', 'Stock Loss - Damaged / Expired', 'expense', 24, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (27, '5300', 'Stock Count Differences', 'expense', 24, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (28, '6000', 'Operating Expenses', 'expense', NULL, 1, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (29, '6100', 'Advertising', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (30, '6110', 'Salaries', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (31, '6120', 'Shop / Office Rent', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (32, '6130', 'Transportation / Truck Fare', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (33, '6140', 'Delivery Expenses', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (34, '6150', 'Packaging', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (35, '6160', 'Electricity & Utilities', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (36, '6170', 'Marketing', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (37, '6190', 'Miscellaneous Expenses', 'expense', 28, 0, 1, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47');
+  (1, '1000', 'Assets', 'asset', NULL, 1, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (2, '1100', 'Cash in Hand', 'asset', 1, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (3, '1110', 'Bank Accounts', 'asset', 1, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (4, '1200', 'Customer Receivables', 'asset', 1, 0, 1, 1, 'customer', '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (5, '1210', 'Distributor Accounts', 'asset', 1, 0, 1, 1, 'distributor', '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (6, '1300', 'Inventory', 'asset', 1, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (7, '2000', 'Liabilities', 'liability', NULL, 1, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (8, '2100', 'Supplier Payables (Biocos)', 'liability', 7, 0, 1, 1, 'supplier', '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (9, '2200', 'Customer Advances', 'liability', 7, 0, 1, 1, 'customer', '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (10, '2300', 'Other Payables', 'liability', 7, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (11, '2400', 'Salaries Payable', 'liability', 7, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (12, '3000', 'Equity', 'equity', NULL, 1, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (13, '3100', 'Owner''s Capital', 'equity', 12, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (14, '3200', 'Owner''s Drawings', 'equity', 12, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (15, '3300', 'Retained Earnings', 'equity', 12, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (16, '3900', 'Opening Balance Equity', 'equity', 12, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (17, '4000', 'Income', 'income', NULL, 1, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (18, '4100', 'Sales - Retail', 'income', 17, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (19, '4200', 'Sales - Distributors', 'income', 17, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (20, '4300', 'Sales Returns', 'income', 17, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (21, '4310', 'Discounts Allowed', 'income', 17, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (22, '4400', 'Delivery Charges Collected', 'income', 17, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (23, '4900', 'Other Income', 'income', 17, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (24, '5000', 'Cost of Sales', 'expense', NULL, 1, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (25, '5100', 'Cost of Goods Sold', 'expense', 24, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (26, '5200', 'Stock Loss - Damaged / Expired', 'expense', 24, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (27, '5300', 'Stock Count Differences', 'expense', 24, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (28, '6000', 'Operating Expenses', 'expense', NULL, 1, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (29, '6100', 'Advertising', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (30, '6110', 'Salaries', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (31, '6120', 'Shop / Office Rent', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (32, '6130', 'Transportation / Truck Fare', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (33, '6140', 'Delivery Expenses', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (34, '6150', 'Packaging', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (35, '6160', 'Electricity & Utilities', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (36, '6170', 'Marketing', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (37, '6190', 'Miscellaneous Expenses', 'expense', 28, 0, 1, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09');
 
 INSERT INTO expense_categories (id, name, name_ur, account_id, is_active, created_at, updated_at) VALUES
-  (1, 'Advertising', 'اشتہارات', 29, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (2, 'Salaries', 'تنخواہیں', 30, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (3, 'Shop / Office Rent', 'دکان / دفتر کا کرایہ', 31, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (4, 'Transportation / Truck Fare', 'ٹرانسپورٹ / ٹرک کرایہ', 32, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (5, 'Delivery Expenses', 'ڈیلیوری اخراجات', 33, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (6, 'Packaging', 'پیکنگ', 34, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (7, 'Electricity & Utilities', 'بجلی و یوٹیلیٹی', 35, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (8, 'Marketing', 'مارکیٹنگ', 36, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (9, 'Miscellaneous', 'متفرق', 37, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47');
+  (1, 'Advertising', 'اشتہارات', 29, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (2, 'Salaries', 'تنخواہیں', 30, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (3, 'Shop / Office Rent', 'دکان / دفتر کا کرایہ', 31, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (4, 'Transportation / Truck Fare', 'ٹرانسپورٹ / ٹرک کرایہ', 32, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (5, 'Delivery Expenses', 'ڈیلیوری اخراجات', 33, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (6, 'Packaging', 'پیکنگ', 34, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (7, 'Electricity & Utilities', 'بجلی و یوٹیلیٹی', 35, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (8, 'Marketing', 'مارکیٹنگ', 36, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (9, 'Miscellaneous', 'متفرق', 37, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09');
 
 INSERT INTO provinces (id, name, name_ur) VALUES
   (1, 'Punjab', 'پنجاب'),
@@ -307,28 +307,30 @@ INSERT INTO number_sequences (id, doc_type, prefix, next_number, padding) VALUES
   (17, 'batch', 'B-', 1, 5);
 
 INSERT INTO settings (id, key_name, value, updated_at) VALUES
-  (1, 'company_name', 'Green View Trading Ltd', '2026-12-11 23:09:47'),
-  (2, 'company_tagline', 'Authorised distributor of Biocos Cosmetics', '2026-12-11 23:09:47'),
-  (3, 'company_address', '', '2026-12-11 23:09:47'),
-  (4, 'company_phone', '', '2026-12-11 23:09:47'),
-  (5, 'company_whatsapp', '', '2026-12-11 23:09:47'),
-  (6, 'currency', 'PKR', '2026-12-11 23:09:47'),
-  (7, 'timezone', 'Asia/Karachi', '2026-12-11 23:09:47'),
-  (8, 'valuation_method', 'batch_fifo', '2026-12-11 23:09:47'),
-  (9, 'allow_negative_stock', '0', '2026-12-11 23:09:47'),
-  (10, 'tax_enabled', '0', '2026-12-11 23:09:47'),
-  (11, 'expiry_alert_days', '90', '2026-12-11 23:09:47');
+  (1, 'company_name', 'Green View Trading Ltd', '2026-12-12 12:03:09'),
+  (2, 'company_tagline', 'Authorised distributor of Biocos Cosmetics', '2026-12-12 12:03:09'),
+  (3, 'company_address', '', '2026-12-12 12:03:09'),
+  (4, 'company_phone', '', '2026-12-12 12:03:09'),
+  (5, 'company_whatsapp', '', '2026-12-12 12:03:09'),
+  (6, 'company_email', '', '2026-12-12 12:03:09'),
+  (7, 'website_about', '', '2026-12-12 12:03:09'),
+  (8, 'currency', 'PKR', '2026-12-12 12:03:09'),
+  (9, 'timezone', 'Asia/Karachi', '2026-12-12 12:03:09'),
+  (10, 'valuation_method', 'batch_fifo', '2026-12-12 12:03:09'),
+  (11, 'allow_negative_stock', '0', '2026-12-12 12:03:09'),
+  (12, 'tax_enabled', '0', '2026-12-12 12:03:09'),
+  (13, 'expiry_alert_days', '90', '2026-12-12 12:03:09');
 
 INSERT INTO warehouses (id, code, name, kind, distributor_id, city_id, is_sellable, is_active, created_at, updated_at) VALUES
-  (1, 'MAIN', 'Main Warehouse', 'main', NULL, NULL, 1, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (2, 'TRANSIT', 'Goods in Transit', 'transit', NULL, NULL, 0, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (3, 'DAMAGED', 'Damaged Stock', 'damaged', NULL, NULL, 0, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47'),
-  (4, 'EXPIRED', 'Expired Stock', 'expired', NULL, NULL, 0, 1, '2026-12-11 23:09:47', '2026-12-11 23:09:47');
+  (1, 'MAIN', 'Main Warehouse', 'main', NULL, NULL, 1, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (2, 'TRANSIT', 'Goods in Transit', 'transit', NULL, NULL, 0, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (3, 'DAMAGED', 'Damaged Stock', 'damaged', NULL, NULL, 0, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09'),
+  (4, 'EXPIRED', 'Expired Stock', 'expired', NULL, NULL, 0, 1, '2026-12-12 12:03:09', '2026-12-12 12:03:09');
 
 INSERT INTO suppliers (id, code, name, phone, address, city_id, account_id, is_active, created_by, created_at, updated_at) VALUES
-  (1, 'BIOCOS', 'Biocos Cosmetics (Company)', NULL, NULL, NULL, 8, 1, NULL, '2026-12-11 23:09:47', '2026-12-11 23:09:47');
+  (1, 'BIOCOS', 'Biocos Cosmetics (Company)', NULL, NULL, NULL, 8, 1, NULL, '2026-12-12 12:03:09', '2026-12-12 12:03:09');
 
 INSERT INTO fiscal_years (id, name, start_date, end_date, valuation_method, is_closed, created_at, updated_at) VALUES
-  (1, '2026-27', '2026-07-01', '2027-06-30', 'batch_fifo', 0, '2026-12-11 23:09:47', '2026-12-11 23:09:47');
+  (1, '2026-27', '2026-07-01', '2027-06-30', 'batch_fifo', 0, '2026-12-12 12:03:09', '2026-12-12 12:03:09');
 
 SET FOREIGN_KEY_CHECKS = 1;

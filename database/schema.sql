@@ -1,6 +1,6 @@
 -- Green View Trading Ltd – Business Management System
 -- Database structure (tables and indexes)
--- Schema version 1. Import in phpMyAdmin into an EMPTY database.
+-- Schema version 2. Import in phpMyAdmin into an EMPTY database.
 
 SET NAMES utf8mb4;
 
@@ -299,6 +299,27 @@ CREATE TABLE product_barcodes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE INDEX product_barcodes_product_id_i0 ON product_barcodes (product_id);
+
+CREATE TABLE product_images (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  product_id BIGINT UNSIGNED NOT NULL,
+  mime VARCHAR(40) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  sha256 VARCHAR(64) NOT NULL,
+  is_primary TINYINT(1) NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NULL,
+  updated_at DATETIME NULL,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX product_images_product_id_i0 ON product_images (product_id);
+
+CREATE INDEX product_images_created_by_i1 ON product_images (created_by);
+
+CREATE INDEX product_images_product_id_is_primary_i2 ON product_images (product_id, is_primary);
 
 CREATE TABLE product_price_history (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

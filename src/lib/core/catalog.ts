@@ -150,6 +150,8 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   company_address: '',
   company_phone: '',
   company_whatsapp: '',
+  company_email: '',
+  website_about: '',
   currency: 'PKR',
   timezone: 'Asia/Karachi',
   valuation_method: 'batch_fifo',
