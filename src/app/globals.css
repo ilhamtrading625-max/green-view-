@@ -513,3 +513,31 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 .lang-list button { all: unset; box-sizing: border-box; cursor: pointer; padding: 10px 12px; border-radius: 8px; color: #13301f; font-size: 15px; font-weight: 600; font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif; }
 .lang-list button:hover { background: #eef7f1; }
 .lang-list button.on { background: var(--green); color: #fff; }
+
+/* Website footer: brand, contact rows with icons, links */
+.site-foot { position: relative; background: linear-gradient(160deg, #00692f 0%, #004a22 55%, #00381a 100%); color: #e3f1e8; margin-top: 28px; padding: 0 16px calc(22px + env(safe-area-inset-bottom)); border-top: 4px solid var(--yellow); }
+.site-foot::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 90% 0%, rgba(230,224,0,.16), transparent 45%); pointer-events: none; }
+.sf-in { position: relative; max-width: 1120px; margin: 0 auto; padding-top: 22px; display: flex; flex-direction: column; gap: 16px; }
+.sf-brand { display: flex; align-items: center; gap: 12px; }
+.sf-brand > img:first-child { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; flex: none; }
+.sf-brand div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sf-brand b { color: #fff; font-size: 17px; }
+.sf-brand span { color: var(--yellow); font-size: 12.5px; font-weight: 600; }
+.sf-biocos { flex: none; width: 86px; height: auto; background: #fff; border-radius: 10px; padding: 4px 6px; }
+.sf-contacts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 720px) { .sf-contacts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sf-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); color: #fff !important; text-decoration: none; transition: background .15s; }
+.sf-row:hover { background: rgba(255,255,255,.15); }
+.sf-row span { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.sf-row small { font-size: 11px; color: var(--yellow); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.sf-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.sf-ic.loc { background: #ffe9e6; color: #e53935; }
+.sf-ic.tel { background: var(--yellow); color: var(--green-dark); }
+.sf-ic.wa { background: #25d366; color: #fff; }
+.sf-ic.mail { background: #fff; }
+.sf-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.sf-links a { color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,.35); }
+.sf-links a:hover { background: var(--yellow); color: var(--green-dark); border-color: var(--yellow); }
+.site-foot .site-copy { margin: 0; font-size: 11.5px; opacity: .7; text-align: center; }
+/* Floating WhatsApp button sits above the bottom menu on phones */
+@media (max-width: 899px) { .wa-float { bottom: calc(84px + env(safe-area-inset-bottom)); width: 54px; height: 54px; } }
