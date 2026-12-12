@@ -23,10 +23,10 @@ export default async function UsersPage() {
               <tr key={r.id}>
                 <td>{r.name}<div className="muted" style={{ fontSize: 12 }}>{r.user_type}</div></td>
                 <td>{r.email}<div>{r.phone}</div></td>
-                <td>{r.user_type === 'owner' ? 'Full access' : (r.roles ?? '—').split(',').join(', ')}</td>
+                <td>{r.user_type === 'owner' ? t(loc, 'Full access') : (r.roles ?? '—').split(',').join(', ')}</td>
                 <td><span className={`badge ${r.status === 'active' ? '' : 'off'}`}>{t(loc, r.status === 'active' ? 'Active' : 'Suspended')}</span></td>
                 <td>{r.last_login_at ? String(r.last_login_at).slice(0, 16) : '—'}</td>
-                <td>{(manage || r.id === user.id) && <Link href={`/users/${r.id}`}>Open</Link>}</td>
+                <td>{(manage || r.id === user.id) && <Link href={`/users/${r.id}`}>{t(loc, 'Open')}</Link>}</td>
               </tr>
             ))}
           </tbody>

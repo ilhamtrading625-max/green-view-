@@ -1,4 +1,5 @@
 'use server';
+import { asLocale } from '@/lib/i18n.ts';
 // Sign-in, sign-out, first-time setup, language switch.
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -27,7 +28,7 @@ export async function signOut(): Promise<void> {
 }
 
 export async function setLanguage(form: FormData): Promise<void> {
-  const loc = form.get('locale') === 'fa' ? 'fa' : 'en';
+  const loc = asLocale(form.get('locale'));
   (await cookies()).set('gv_locale', loc, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
   const back = String(form.get('back') ?? '/dashboard');
   redirect(back.startsWith('/') && !back.startsWith('//') && !back.includes('\\') ? back : '/dashboard');

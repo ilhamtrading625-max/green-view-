@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import { LangSwitch } from '../lang-switch.tsx';
 import { pageGuard, locale } from '@/lib/server/context.ts';
-import { signOut, setLanguage } from '../actions.ts';
+import { signOut } from '../actions.ts';
 import { t } from '@/lib/i18n.ts';
 import { MENU } from './menu-items.ts';
 import { BottomNav, SideNav, type NavItem } from './nav.tsx';
@@ -14,12 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const items: NavItem[] = MENU.filter(([, , p]) => isOwner || perms.has(p))
     .map(([label, href, , ready, icon, short]) => ({ href, label: t(loc, label), ready, icon, short: short ? t(loc, short) : undefined }));
 
-  const langForm = (
-    <form action={setLanguage} className="inline">
-      <input type="hidden" name="locale" value={loc === 'fa' ? 'en' : 'fa'} />
-      <button className="icon-btn" type="submit" aria-label={loc === 'fa' ? 'English' : 'فارسی'} style={{ width: 'auto', padding: '0 12px' }}>{loc === 'fa' ? 'EN' : 'فارسی'}</button>
-    </form>
-  );
+  const langForm = <LangSwitch current={loc} className="icon-btn lang-btn" />;
   const outForm = (
     <form action={signOut} className="inline">
       <button className="icon-btn" type="submit" aria-label={t(loc, 'Sign out')}>

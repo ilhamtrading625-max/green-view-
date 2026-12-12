@@ -5,6 +5,7 @@ import { ensureColumns, ensureSchema, mysqlDb } from '../db/mysql.ts';
 import type { Db } from '../db/types.ts';
 import { columnDefs, schemaSql } from '../db/schema.ts';
 import { seed } from '../core/seed.ts';
+import { asLocale, type Locale } from '../i18n.ts';
 import { can, permissionsFor, userFromToken, type User } from '../core/auth.ts';
 
 export const SESSION_COOKIE = 'gv_session';
@@ -70,6 +71,6 @@ export async function setSessionCookie(token: string): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 12 * 3600 });
 }
 
-export async function locale(): Promise<'en' | 'fa'> {
-  return (await cookies()).get('gv_locale')?.value === 'fa' ? 'fa' : 'en';
+export async function locale(): Promise<Locale> {
+  return asLocale((await cookies()).get('gv_locale')?.value);
 }

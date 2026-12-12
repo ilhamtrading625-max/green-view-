@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { RegisterSW } from './register-sw.tsx';
+import { asLocale } from '@/lib/i18n.ts';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const loc = (await cookies()).get('gv_locale')?.value === 'fa' ? 'fa' : 'en';
+  const loc = asLocale((await cookies()).get('gv_locale')?.value);
   return (
     <html lang={loc} dir={loc === 'en' ? 'ltr' : 'rtl'}>
       <head>

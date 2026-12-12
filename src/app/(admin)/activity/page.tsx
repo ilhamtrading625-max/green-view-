@@ -1,9 +1,11 @@
-import { pageGuard, db } from '@/lib/server/context.ts';
+import { pageGuard, db, locale } from '@/lib/server/context.ts';
+import { t } from '@/lib/i18n.ts';
 
 export const metadata = { title: 'Activity log' };
 
 export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ page?: string; user?: string }> }) {
   await pageGuard('activity.view');
+  const loc = await locale();
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page ?? 1));
   const per = 50;
@@ -19,22 +21,22 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const users = await db().all<{ id: number; name: string }>('SELECT id, name FROM users ORDER BY name');
   return (
     <>
-      <h1>Activity log</h1>
+      <h1>{t(loc, 'Activity log')}</h1>
       <form className="top" method="get">
         <select name="user" defaultValue={userId || ''} style={{ maxWidth: 260 }}>
-          <option value="">All users</option>
+          <option value="">{t(loc, 'All users')}</option>
           {users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
         </select>
-        <button className="btn small" type="submit">Filter</button>
+        <button className="btn small" type="submit">{t(loc, 'Filter')}</button>
       </form>
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Time (Kabul)</th><th>User</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+          <thead><tr><th>{t(loc, 'Time (Kabul)')}</th><th>{t(loc, 'User')}</th><th>{t(loc, 'Action')}</th><th>{t(loc, 'Record')}</th><th>{t(loc, 'Details')}</th></tr></thead>
           <tbody>
             {rows.slice(0, per).map((r) => (
               <tr key={r.id}>
                 <td>{String(r.created_at).slice(0, 19)}</td>
-                <td>{r.name ?? 'System'}</td>
+                <td>{r.name ?? t(loc, 'System')}</td>
                 <td>{r.action}</td>
                 <td>{r.subject_type ? `${r.subject_type} #${r.subject_id ?? ''}` : ''}</td>
                 <td style={{ maxWidth: 420, wordBreak: 'break-word', fontSize: 12 }} className="muted">{r.new_values?.slice(0, 300)}</td>
@@ -44,13 +46,13 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
         </table>
       </div>
       <p>
-        {page > 1 && <a href={`?page=${page - 1}${userId ? `&user=${userId}` : ''}`}>← Newer</a>}{' '}
-        {rows.length > per && <a href={`?page=${page + 1}${userId ? `&user=${userId}` : ''}`}>Older →</a>}
+        {page > 1 && <a href={`?page=${page - 1}${userId ? `&user=${userId}` : ''}`}>{t(loc, '← Newer')}</a>}{' '}
+        {rows.length > per && <a href={`?page=${page + 1}${userId ? `&user=${userId}` : ''}`}>{t(loc, 'Older →')}</a>}
       </p>
-      <h2>Recent sign-in attempts</h2>
+      <h2>{t(loc, 'Recent sign-in attempts')}</h2>
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Time</th><th>Login</th><th>IP</th><th>Result</th></tr></thead>
+          <thead><tr><th>{t(loc, 'Time')}</th><th>{t(loc, 'Login')}</th><th>IP</th><th>{t(loc, 'Result')}</th></tr></thead>
           <tbody>
             {logins.map((l, i) => (
               <tr key={i}><td>{String(l.created_at).slice(0, 19)}</td><td>{l.login}</td><td>{l.ip_address}</td>
