@@ -8,7 +8,7 @@ export const MENU: Array<[string, string, string, boolean, string, string?]> = [
   ['Exchange rates', '/rates', 'fx.view', true, 'swap', 'Rates'],
   ['Purchases', '/purchases', 'purchases.view', false, 'truck'],
   ['Sales', '/sales', 'sales.view', false, 'bag'],
-  ['Customers', '/customers', 'customers.view', false, 'people'],
+  ['Customers', '/customers', 'customers.view', true, 'people'],
   ['Distributors', '/distributors', 'distributors.view', false, 'people'],
   ['Accounts', '/accounts', 'accounts.view', false, 'book'],
   ['Expenses', '/expenses', 'expenses.view', false, 'receipt'],
