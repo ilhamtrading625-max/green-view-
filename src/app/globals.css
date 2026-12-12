@@ -228,19 +228,22 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 .s-sec h2 { font-size: 22px; }
 .s-title { font-size: clamp(24px, 5vw, 34px); margin-bottom: 18px; }
 .s-empty { color: var(--muted); background: var(--bg); padding: 20px; border-radius: 16px; }
-.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
-@media (min-width: 720px) { .pgrid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; } }
-.pcard { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; text-decoration: none; color: var(--ink); transition: box-shadow .15s, transform .15s; }
-.pcard:hover { color: var(--ink); box-shadow: 0 10px 26px rgba(0,60,25,.12); transform: translateY(-2px); }
-.pcard-img { aspect-ratio: 1; background: var(--bg); display: flex; align-items: center; justify-content: center; }
-.pcard-img img { width: 100%; height: 100%; object-fit: contain; }
-.pcard-ph { font-size: 48px; font-weight: 800; color: var(--green); opacity: .35; }
-.pcard-ph.big { font-size: 120px; }
-.pcard-body { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 3px; }
-.pcard-body b { font-size: 15px; line-height: 1.3; }
-.pcard-cat { font-size: 11px; font-weight: 700; color: var(--green-ink); text-transform: uppercase; letter-spacing: .6px; }
-.pcard-ur { font-family: 'Vazirmatn', system-ui, sans-serif; color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0; }
-.pcard-price { font-weight: 800; color: var(--green); margin-top: 4px; }
+.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 600px) { .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 900px) { .pgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+.pcard { position: relative; display: flex; flex-direction: column; background: #fff; border: 1.5px solid #d6e9dc; border-radius: 18px; overflow: hidden; text-decoration: none; color: var(--ink); box-shadow: 0 2px 8px rgba(0,60,25,.06); transition: box-shadow .15s, transform .15s, border-color .15s; }
+.pcard::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--green), #e6e000); z-index: 1; }
+.pcard:hover { color: var(--ink); border-color: var(--green); box-shadow: 0 10px 26px rgba(0,60,25,.14); transform: translateY(-2px); }
+.pcard-img { aspect-ratio: 1 / .92; margin: 10px 10px 0; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #ffffff 0%, #eef7f1 70%, #e2f0e7 100%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pcard-img img { width: 88%; height: 88%; object-fit: contain; }
+.pcard-ph { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--green), #2f8f55); border: 3px solid #e6e000; box-shadow: 0 4px 12px rgba(0,80,35,.2); }
+.pcard-ph.big { width: 140px; height: 140px; font-size: 64px; border-width: 5px; }
+.pcard-body { padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.pcard-body b { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.pcard-cat { font-size: 10px; font-weight: 700; color: var(--green-ink); text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard-ur { font-family: 'Vazirmatn', system-ui, sans-serif; color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard-price { align-self: flex-start; margin-top: auto; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; color: var(--green-dark, #00521f); background: #f4f7c9; border: 1px solid #e6e000; }
+@media (min-width: 600px) { .pcard-body b { font-size: 14px; } .pcard-price { font-size: 13px; } }
 .s-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .s-points > div { background: var(--green-soft); border-radius: 20px; padding: 20px; }
 .s-points b { font-size: 17px; color: var(--green-dark); }
