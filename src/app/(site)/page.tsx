@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { dbReady, locale } from '@/lib/server/context.ts';
 import { t } from '@/lib/i18n.ts';
 import { publicProducts } from '@/lib/core/products.ts';
-import { company, waLink } from './site-data.ts';
+import { company } from './site-data.ts';
 import { ProductCard } from './product-card.tsx';
 
 export const metadata: Metadata = {
@@ -15,7 +15,6 @@ export default async function Home() {
   const c = await company();
   const loc = await locale();
   const products = await publicProducts(await dbReady(), { limit: 8 });
-  const wa = waLink(c.whatsapp, 'Assalam-o-Alaikum, I would like to order Biocos products.');
   return (
     <>
       <section className="s-hero">
@@ -30,11 +29,6 @@ export default async function Home() {
               <img src="/logo.png" alt="Green View Trading Ltd" width={72} height={72} className="s-hlogo-gv" />
               <img src="/biocos-logo.png" alt="Biocos Cosmetics" width={96} height={45} className="s-hlogo-bc" />
             </div>
-          </div>
-          <div className="s-hero-cta">
-            <Link href="/catalogue" className="s-btn">{t(loc, 'View products')}</Link>
-            {wa ? <a href={wa} className="s-btn outline" target="_blank" rel="noopener">{t(loc, 'Order on WhatsApp')}</a>
-              : <Link href="/contact" className="s-btn outline">{t(loc, 'Contact us')}</Link>}
           </div>
         </div>
       </section>

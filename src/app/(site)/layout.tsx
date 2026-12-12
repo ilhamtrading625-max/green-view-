@@ -3,6 +3,7 @@ import { locale } from '@/lib/server/context.ts';
 import { t } from '@/lib/i18n.ts';
 import { LangSwitch } from '../lang-switch.tsx';
 import { company, waLink } from './site-data.ts';
+import { SiteNav } from './site-nav.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,12 +22,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <LangSwitch current={loc} className="site-lang" />
           <Link href="/login" className="site-login">{t(loc, 'Login')}</Link>
         </div>
-        <nav className="site-nav" aria-label="Website">
-          <Link href="/">{t(loc, 'Home')}</Link>
-          <Link href="/catalogue">{t(loc, 'Products')}</Link>
-          <Link href="/about">{t(loc, 'About')}</Link>
-          <Link href="/contact">{t(loc, 'Contact')}</Link>
-        </nav>
+        <SiteNav items={[
+          { href: '/', label: t(loc, 'Home'), icon: 'home' },
+          { href: '/catalogue', label: t(loc, 'Products'), icon: 'products' },
+          { href: '/about', label: t(loc, 'About'), icon: 'about' },
+          { href: '/contact', label: t(loc, 'Contact'), icon: 'contact' },
+        ]} />
       </header>
       <main>{children}</main>
       <footer className="site-foot">
