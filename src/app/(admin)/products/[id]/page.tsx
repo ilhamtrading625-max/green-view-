@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PictureButton } from './picture-button.tsx';
 import { notFound } from 'next/navigation';
 import { pageGuard, dbReady, locale } from '@/lib/server/context.ts';
 import { barcodeSvg, getProduct, isValidEan13, listCategories, priceHistory } from '@/lib/core/products.ts';
@@ -36,6 +37,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
           {p.image_id ? <img src={`/media/product/${p.image_id}`} alt={p.name} style={{ width: '100%', maxWidth: 280, aspectRatio: '1', objectFit: 'contain', borderRadius: 14, background: '#f8faf9' }} />
             : <div className="noimg big" aria-hidden="true">{p.name.slice(0, 1)}</div>}
+          {canEdit && <PictureButton productId={p.id} hasPicture={!!p.image_id} labels={{ add: t(loc, 'Add picture'), change: t(loc, 'Change picture'), saving: t(loc, 'Saving picture…'), failed: t(loc, 'The picture could not be saved. Try again.') }} />}
           <div style={{ textAlign: 'center' }}>
             <div className="muted">{p.sku}</div>
             <div style={{ fontSize: 22, fontWeight: 800 }}>{p.stock} {p.unit}</div>

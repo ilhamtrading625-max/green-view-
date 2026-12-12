@@ -91,3 +91,22 @@ export async function addCategory(form: FormData): Promise<void> {
   }
   redirect(`/products?ok=${encodeURIComponent('Category added.')}`);
 }
+
+/** Picture only, from the button on the product page (the browser shrinks it first). */
+export async function uploadPicture(form: FormData): Promise<{ ok: boolean; error?: string }> {
+  const user = await currentUser();
+  try {
+    if (!user) throw new BusinessError('unauthenticated', 'Please sign in.');
+    const id = Number(form.get('id'));
+    const img = await picture(form);
+    if (!img) throw new BusinessError('required', 'Choose a picture.');
+    await saveProductImage(await dbReady(), user, id, img);
+    revalidatePath(`/products/${id}`);
+    revalidatePath('/products');
+    revalidatePath('/');
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof BusinessError) return { ok: false, error: e.message };
+    throw e;
+  }
+}
