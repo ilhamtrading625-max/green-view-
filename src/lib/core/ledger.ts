@@ -3,7 +3,7 @@ import type { Db } from '../db/types.ts';
 import { insert, update } from '../db/types.ts';
 import { audit } from './audit.ts';
 import { nextNumber } from './numbering.ts';
-import { assertDate, BusinessError, fromPaisa, nowPk, toPaisa } from './util.ts';
+import { assertDate, BusinessError, fromPaisa, nowLocal, toPaisa } from './util.ts';
 
 export type PartyType = 'customer' | 'distributor' | 'supplier';
 
@@ -60,7 +60,7 @@ export async function postJournal(db: Db, input: JournalInput): Promise<number> 
       resolved.push({ account_id: acc.id, l });
     }
 
-    const now = nowPk();
+    const now = nowLocal();
     const entryNo = await nextNumber(tx, 'journal');
     const id = await insert(tx, 'journal_entries', {
       entry_no: entryNo, entry_date: input.date, memo: input.memo.slice(0, 255), source_type: input.sourceType,
@@ -93,7 +93,7 @@ export async function reverseJournal(db: Db, entryId: number, reason: string, us
       userId, lines: lines.map((l) => ({ account: l.code, debit: Number(l.credit), credit: Number(l.debit), partyType: l.party_type, partyId: l.party_id, description: l.description ?? undefined })),
     });
     await update(tx, 'journal_entries', { reverses_id: e.id, reason: reason.slice(0, 255) }, 'id = ?', [revId]);
-    await update(tx, 'journal_entries', { status: 'reversed', reversed_by_id: revId, updated_at: nowPk() }, 'id = ?', [e.id]);
+    await update(tx, 'journal_entries', { status: 'reversed', reversed_by_id: revId, updated_at: nowLocal() }, 'id = ?', [e.id]);
     await audit(tx, userId, 'journal.reversed', 'journal_entries', e.id, { status: 'posted' }, { status: 'reversed', reversal_id: revId, reason });
     return revId;
   });

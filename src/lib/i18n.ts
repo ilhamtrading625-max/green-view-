@@ -85,7 +85,7 @@ const fa: Record<string, string> = {
   'Persian name (optional)': 'نام فارسی (اختیاری)',
   Unit: 'واحد',
   Description: 'توضیحات',
-  'Prices (PKR)': 'قیمت‌ها (روپیه)',
+  'Prices (AFN)': 'قیمت‌ها (افغانی)',
   'Purchase cost': 'قیمت خرید',
   'Retail price': 'قیمت خرده‌فروشی',
   'Distributor price': 'قیمت توزیع‌کننده',

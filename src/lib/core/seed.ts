@@ -2,11 +2,11 @@
 import type { Db } from '../db/types.ts';
 import { insert } from '../db/types.ts';
 import { CHART_OF_ACCOUNTS, DEFAULT_ROLES, DEFAULT_SETTINGS, EXPENSE_CATEGORIES, NUMBER_SEQUENCES, PERMISSIONS, PROVINCES } from './catalog.ts';
-import { nowPk } from './util.ts';
+import { nowLocal } from './util.ts';
 
 export async function seed(db: Db): Promise<void> {
   await db.tx(async (tx) => {
-    const now = nowPk();
+    const now = nowLocal();
 
     for (const p of PERMISSIONS) {
       if (!(await tx.one('SELECT id FROM permissions WHERE name = ?', [p.name]))) {
@@ -42,9 +42,31 @@ export async function seed(db: Db): Promise<void> {
       await insert(tx, 'expense_categories', { name, name_ur: nameUr, account_id: acc!.id, is_active: 1, created_at: now, updated_at: now });
     }
 
+    // One-time switch from the first (Pakistan) setup: remove Pakistani provinces/cities nothing refers to,
+    // and move currency and time zone to Afghanistan.
+    const keep = new Set(PROVINCES.map(([n]) => n));
+    for (const prov of await tx.all<{ id: number; name: string }>('SELECT id, name FROM provinces')) {
+      if (keep.has(prov.name)) continue;
+      await tx.run(
+        `DELETE FROM cities WHERE province_id = ?
+           AND id NOT IN (SELECT city_id FROM distributors WHERE city_id IS NOT NULL)
+           AND id NOT IN (SELECT city_id FROM customers WHERE city_id IS NOT NULL)
+           AND id NOT IN (SELECT city_id FROM warehouses WHERE city_id IS NOT NULL)
+           AND id NOT IN (SELECT city_id FROM suppliers WHERE city_id IS NOT NULL)`, [prov.id]);
+      const left = await tx.one<{ n: number }>('SELECT COUNT(*) AS n FROM cities WHERE province_id = ?', [prov.id]);
+      const used = await tx.one<{ n: number }>('SELECT COUNT(*) AS n FROM distributors WHERE province_id = ?', [prov.id]);
+      if (Number(left?.n ?? 0) === 0 && Number(used?.n ?? 0) === 0) await tx.run('DELETE FROM provinces WHERE id = ?', [prov.id]);
+    }
+    await tx.run("UPDATE settings SET value = 'AFN' WHERE key_name = 'currency' AND value = 'PKR'");
+    await tx.run("UPDATE settings SET value = 'Asia/Kabul' WHERE key_name = 'timezone' AND value = 'Asia/Karachi'");
+    for (const [name, nameUr] of EXPENSE_CATEGORIES) {
+      await tx.run('UPDATE expense_categories SET name_ur = ? WHERE name = ?', [nameUr, name]);
+    }
+
     for (const [name, nameUr, cities] of PROVINCES) {
       let prov = await tx.one<{ id: number }>('SELECT id FROM provinces WHERE name = ?', [name]);
       if (!prov) prov = { id: await insert(tx, 'provinces', { name, name_ur: nameUr }) };
+      else await tx.run('UPDATE provinces SET name_ur = ? WHERE id = ?', [nameUr, prov.id]);
       for (const c of cities) {
         if (!(await tx.one('SELECT id FROM cities WHERE province_id = ? AND name = ?', [prov.id, c]))) {
           await insert(tx, 'cities', { province_id: prov.id, name: c });
@@ -81,7 +103,7 @@ export async function seed(db: Db): Promise<void> {
       await insert(tx, 'suppliers', { code: 'BIOCOS', name: 'Biocos Cosmetics (Company)', account_id: ap!.id, is_active: 1, created_at: now, updated_at: now });
     }
 
-    // Pakistan fiscal year: 1 July – 30 June.
+    // Default fiscal year 1 July – 30 June (kept from the first setup; can be changed by the owner later).
     const y = Number(now.slice(0, 4));
     const start = Number(now.slice(5, 7)) >= 7 ? y : y - 1;
     const fy = `${start}-${String(start + 1).slice(2)}`;

@@ -16,7 +16,7 @@ export function InquiryForm({ back, product, sent, error }: { back: string; prod
       {product && <input type="hidden" name="product" value={product} />}
       <div className="hp" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <label>Your name<input name="name" required maxLength={120} autoComplete="name" /></label>
-      <label>Mobile number<input name="phone" required maxLength={30} inputMode="tel" autoComplete="tel" placeholder="03XX XXXXXXX" /></label>
+      <label>Mobile number<input name="phone" required maxLength={30} inputMode="tel" autoComplete="tel" placeholder="07X XXX XXXX" /></label>
       <label>City<input name="city" maxLength={80} autoComplete="address-level2" /></label>
       <label>Message<textarea name="message" rows={4} maxLength={2000} placeholder={product ? `I would like to order ${product}` : 'Which products do you need?'} /></label>
       <button className="s-btn" type="submit">Send</button>

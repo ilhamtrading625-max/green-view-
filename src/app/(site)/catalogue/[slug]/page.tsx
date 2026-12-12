@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { dbReady } from '@/lib/server/context.ts';
 import { publicProducts } from '@/lib/core/products.ts';
-import { pkr } from '@/lib/core/util.ts';
+import { amt } from '@/lib/core/util.ts';
 import { company, waLink } from '../../site-data.ts';
 import { InquiryForm } from '../../inquiry-form.tsx';
 
@@ -40,7 +40,7 @@ export default async function ProductDetail({ params, searchParams }: { params: 
           {p.category && <span className="pcard-cat">{p.category}</span>}
           <h1>{p.name}</h1>
           {p.name_ur && <p className="pcard-ur" dir="rtl" style={{ fontSize: 20 }}>{p.name_ur}</p>}
-          <p className="s-price">{p.price !== null ? pkr(p.price).replace(/\.00$/, '') : 'Ask for price'}</p>
+          <p className="s-price">{p.price !== null ? amt(p.price).replace(/\.00$/, '') : 'Ask for price'}</p>
           {p.description && <p style={{ whiteSpace: 'pre-line' }}>{p.description}</p>}
           <div className="s-hero-cta" style={{ justifyContent: 'flex-start' }}>
             {wa && <a href={wa} className="s-btn" target="_blank" rel="noopener">Order on WhatsApp</a>}

@@ -6,8 +6,8 @@ import { company, waLink } from './site-data.ts';
 import { ProductCard } from './product-card.tsx';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Green View Trading Ltd · Biocos Cosmetics distributor in Pakistan' },
-  description: 'Green View Trading Ltd is an authorised distributor of Biocos Cosmetics in Pakistan. Browse the product catalogue and contact us on WhatsApp.',
+  title: { absolute: 'Green View Trading Ltd · Biocos Cosmetics distributor in Afghanistan' },
+  description: 'Green View Trading Ltd is an authorised distributor of Biocos Cosmetics in Afghanistan. Browse the product catalogue and contact us on WhatsApp.',
 };
 
 export default async function Home() {
@@ -20,7 +20,7 @@ export default async function Home() {
         <div className="s-hero-in">
           <img src="/logo.png" alt="Green View Trading Ltd" width={120} height={120} className="s-hero-logo" />
           <h1>{c.tagline}</h1>
-          <p>Genuine Biocos cosmetics for shops, retailers and distributors across Pakistan, supplied by {c.name}.</p>
+          <p>Genuine Biocos cosmetics for shops, retailers and distributors across Afghanistan, supplied by {c.name}.</p>
           <div className="s-hero-cta">
             <Link href="/catalogue" className="s-btn">View products</Link>
             {wa ? <a href={wa} className="s-btn light" target="_blank" rel="noopener">Order on WhatsApp</a>
@@ -43,7 +43,7 @@ export default async function Home() {
         <div className="s-points">
           <div><b>Authorised distributor</b><p>We buy directly from Biocos and supply genuine stock.</p></div>
           <div><b>Fresh stock</b><p>Every batch is recorded with its expiry date, and the earliest-expiring stock is sent out first.</p></div>
-          <div><b>Across Pakistan</b><p>We supply through our provincial distributors and directly to retailers.</p></div>
+          <div><b>Across Afghanistan</b><p>We supply through our provincial distributors and directly to retailers.</p></div>
         </div>
       </section>
 

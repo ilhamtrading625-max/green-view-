@@ -8,7 +8,7 @@ import { createUser, login, userFromToken, permissionsFor, can, requirePermissio
 import { postJournal, reverseJournal, balance, partyBalance, trialBalance } from '../src/lib/core/ledger.ts';
 import { upsertBatch, move, issueFEFO, relocate, pickFEFO, onHand, stockValue, checkIntegrity, warehouseByCode } from '../src/lib/core/inventory.ts';
 import { nextNumber } from '../src/lib/core/numbering.ts';
-import { pkr } from '../src/lib/core/util.ts';
+import { amt } from '../src/lib/core/util.ts';
 import { PERMISSIONS } from '../src/lib/core/catalog.ts';
 
 async function setup() {
@@ -37,12 +37,32 @@ test('schema builds and seed data loads, and seeding twice changes nothing', asy
   const before = { p: await count('permissions'), a: await count('accounts'), c: await count('cities'), r: await count('roles') };
   assert.equal(before.p, PERMISSIONS.length);
   assert.ok(before.a >= 30);
-  assert.equal(await count('provinces'), 7);
+  assert.equal(await count('provinces'), 34);
   await seed(db);
   assert.deepEqual({ p: await count('permissions'), a: await count('accounts'), c: await count('cities'), r: await count('roles') }, before);
   const s = await db.one<{ value: string }>("SELECT value FROM settings WHERE key_name = 'company_name'");
   assert.equal(s!.value, 'Green View Trading Ltd');
   assert.ok(await db.one("SELECT id FROM suppliers WHERE code = 'BIOCOS'"));
+});
+
+test('switch to Afghanistan: unused Pakistani regions removed, used ones kept, currency and time zone moved', async () => {
+  const { db } = await setup();
+  const pk = await insert(db, 'provinces', { name: 'Punjab', name_ur: 'x' });
+  const lhr = await insert(db, 'cities', { province_id: pk, name: 'Lahore' });
+  await insert(db, 'cities', { province_id: pk, name: 'Multan' });
+  const sd = await insert(db, 'provinces', { name: 'Sindh', name_ur: 'x' });
+  await insert(db, 'cities', { province_id: sd, name: 'Karachi' });
+  await insert(db, 'distributors', { code: 'OLD', name: 'Old', status: 'active', city_id: lhr, province_id: pk });
+  await db.run("UPDATE settings SET value = 'PKR' WHERE key_name = 'currency'");
+  await db.run("UPDATE settings SET value = 'Asia/Karachi' WHERE key_name = 'timezone'");
+  await seed(db);
+  const names = (await db.all<{ name: string }>('SELECT name FROM cities WHERE province_id IN (?, ?)', [pk, sd])).map((r) => r.name);
+  assert.deepEqual(names, ['Lahore'], 'only the city a distributor uses is kept');
+  assert.ok(await db.one('SELECT id FROM provinces WHERE id = ?', [pk]));
+  assert.equal(await db.one('SELECT id FROM provinces WHERE id = ?', [sd]), null);
+  assert.equal((await db.one<{ value: string }>("SELECT value FROM settings WHERE key_name = 'currency'"))!.value, 'AFN');
+  assert.equal((await db.one<{ value: string }>("SELECT value FROM settings WHERE key_name = 'timezone'"))!.value, 'Asia/Kabul');
+  assert.ok(await db.one("SELECT c.id FROM cities c JOIN provinces p ON p.id = c.province_id WHERE p.name = 'Herat' AND c.name = 'Herat'"));
 });
 
 test('document numbers are sequential and never repeat', async () => {
@@ -52,10 +72,10 @@ test('document numbers are sequential and never repeat', async () => {
   assert.equal(await nextNumber(db, 'receipt'), 'RV-00001');
 });
 
-test('PKR formatting uses lakh/crore grouping', () => {
-  assert.equal(pkr(1234567.5), 'Rs 12,34,567.50');
-  assert.equal(pkr(-850), '-Rs 850.00');
-  assert.equal(pkr(100000, false), '1,00,000.00');
+test('Afghani amounts use thousands grouping', () => {
+  assert.equal(amt(1234567.5), 'AFN 1,234,567.50');
+  assert.equal(amt(-850), '-AFN 850.00');
+  assert.equal(amt(100000, false), '100,000.00');
 });
 
 // ───────── Authentication ─────────
@@ -287,9 +307,9 @@ test('receiving the same batch twice averages its cost; conflicting expiry is re
 
 test('dashboard figures come straight from the ledger and stock records', async () => {
   const { dashboardFigures } = await import('../src/lib/core/dashboard.ts');
-  const { todayPk } = await import('../src/lib/core/util.ts');
+  const { todayLocal } = await import('../src/lib/core/util.ts');
   const { db, owner } = await setup();
-  const today = todayPk();
+  const today = todayLocal();
   const p = await addProduct(db, 'BC-010');
   const main = await warehouseByCode(db, 'MAIN');
   const b = await upsertBatch(db, { productId: p, batchNo: 'D1', unitCost: 200, qty: 10, receivedDate: today, userId: owner.id });
@@ -304,13 +324,6 @@ test('dashboard figures come straight from the ledger and stock records', async 
   assert.equal(f.expensesMonth, 250);
 });
 
-test('short lakh/crore labels for dashboard tiles', async () => {
-  const { lakh } = await import('../src/lib/core/util.ts');
-  assert.equal(lakh(1840500), '18.4 lakh');
-  assert.equal(lakh(23500000), '2.4 crore');
-  assert.equal(lakh(92400), 'Rs 92,400');
-  assert.equal(lakh(-500000), '-5.0 lakh');
-});
 
 test('sales trend fills every day and top products rank confirmed sales by quantity', async () => {
   const { salesTrend, topProducts } = await import('../src/lib/core/dashboard.ts');

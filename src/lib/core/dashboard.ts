@@ -3,7 +3,7 @@ import type { Db } from '../db/types.ts';
 import { ACC } from './catalog.ts';
 import { balance } from './ledger.ts';
 import { stockValue } from './inventory.ts';
-import { fromPaisa, todayPk, toPaisa } from './util.ts';
+import { fromPaisa, todayLocal, toPaisa } from './util.ts';
 
 async function movement(db: Db, codes: string[], from: string, to: string): Promise<number> {
   const r = await db.one<{ dr: string | null; cr: string | null }>(
@@ -22,7 +22,7 @@ function addDays(date: string, n: number): string {
 const SALES_CODES = [ACC.salesRetail, ACC.salesDistributor, ACC.salesReturns, ACC.discounts];
 
 /** Net sales per day for the last `days` days (oldest first), from the ledger. */
-export async function salesTrend(db: Db, days = 30, today = todayPk()): Promise<Array<{ date: string; amount: number }>> {
+export async function salesTrend(db: Db, days = 30, today = todayLocal()): Promise<Array<{ date: string; amount: number }>> {
   const from = addDays(today, -(days - 1));
   const rows = await db.all<{ d: string; dr: string | null; cr: string | null }>(
     `SELECT e.entry_date AS d, SUM(l.debit) AS dr, SUM(l.credit) AS cr FROM journal_lines l
@@ -37,7 +37,7 @@ export async function salesTrend(db: Db, days = 30, today = todayPk()): Promise<
 }
 
 /** Best-selling products this month by quantity (confirmed direct and distributor invoices). */
-export async function topProducts(db: Db, limit = 3, today = todayPk()): Promise<Array<{ name: string; qty: number }>> {
+export async function topProducts(db: Db, limit = 3, today = todayLocal()): Promise<Array<{ name: string; qty: number }>> {
   const monthStart = today.slice(0, 8) + '01';
   const rows = await db.all<{ name: string; qty: string }>(
     `SELECT p.name, SUM(i.quantity) AS qty FROM sales_invoice_items i
@@ -49,7 +49,7 @@ export async function topProducts(db: Db, limit = 3, today = todayPk()): Promise
 }
 
 /** Counts for the "Needs attention" list: low stock, batches near expiry, distributor orders waiting. */
-export async function attention(db: Db, today = todayPk()): Promise<{ lowStock: number; expiring: number; expiryDays: number; pendingOrders: number }> {
+export async function attention(db: Db, today = todayLocal()): Promise<{ lowStock: number; expiring: number; expiryDays: number; pendingOrders: number }> {
   const daysSetting = await db.one<{ value: string }>("SELECT value FROM settings WHERE key_name = 'expiry_alert_days'");
   const expiryDays = Math.max(1, Number(daysSetting?.value ?? 90) || 90);
   const low = await db.one<{ n: number }>(
@@ -66,7 +66,7 @@ export async function attention(db: Db, today = todayPk()): Promise<{ lowStock: 
 }
 
 export async function dashboardFigures(db: Db) {
-  const today = todayPk();
+  const today = todayLocal();
   const monthStart = today.slice(0, 8) + '01';
   const expenseCodes = (await db.all<{ code: string }>("SELECT code FROM accounts WHERE type = 'expense' AND is_group = 0 AND code >= '6000'")).map((r) => r.code);
   const salesMonth = -(await movement(db, SALES_CODES, monthStart, today));

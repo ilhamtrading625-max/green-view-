@@ -5,7 +5,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: 'Green View Trading Ltd', template: '%s · Green View' },
-  description: 'Authorised distributor of Biocos Cosmetics in Pakistan',
+  description: 'Authorised distributor of Biocos Cosmetics in Afghanistan',
   applicationName: 'Green View',
   icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'Green View', statusBarStyle: 'black-translucent' },

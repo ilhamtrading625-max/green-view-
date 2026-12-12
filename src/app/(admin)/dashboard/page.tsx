@@ -1,6 +1,6 @@
 import { pageGuard, db, locale } from '@/lib/server/context.ts';
 import { attention, dashboardFigures, salesTrend } from '@/lib/core/dashboard.ts';
-import { pkr } from '@/lib/core/util.ts';
+import { amt } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
 
 export const metadata = { title: 'Dashboard' };
@@ -54,9 +54,9 @@ export default async function Dashboard() {
       <section className="hero" aria-label={t(loc, 'Sales this month')}>
         <div className="row">
           <span className="label">{t(loc, 'Sales this month')}</span>
-          <span className="chip">{t(loc, '7 days')}: {pkr(weekTotal).replace(/\.00$/, '')}</span>
+          <span className="chip">{t(loc, '7 days')}: {amt(weekTotal).replace(/\.00$/, '')}</span>
         </div>
-        <span className="big money">{pkr(f.salesMonth)}</span>
+        <span className="big money">{amt(f.salesMonth)}</span>
         <div className="bars" role="img" aria-label={t(loc, 'Sales in the last 7 days')}>
           {week.map((x, i) => (
             <i key={x.date} className={i === week.length - 1 ? 'today' : ''} style={{ height: maxDay > 0 ? `${Math.max(6, Math.round((Math.max(0, x.amount) / maxDay) * 100))}%` : '6%' }} />
@@ -71,14 +71,14 @@ export default async function Dashboard() {
       </section>
 
       <div className="tiles">
-        {seeMoney && tile(I.box, '', t(loc, 'Stock value'), pkr(f.stockValue))}
-        {seeMoney && tile(I.cash, '', t(loc, 'Cash and bank'), pkr(f.cashBank))}
-        {seeMoney && tile(I.people, 'amber', t(loc, 'Distributor accounts'), pkr(Math.abs(f.distributorNet)),
+        {seeMoney && tile(I.box, '', t(loc, 'Stock value'), amt(f.stockValue))}
+        {seeMoney && tile(I.cash, '', t(loc, 'Cash and bank'), amt(f.cashBank))}
+        {seeMoney && tile(I.people, 'amber', t(loc, 'Distributor accounts'), amt(Math.abs(f.distributorNet)),
           f.distributorNet < 0 ? t(loc, 'advance held') : f.distributorNet > 0 ? t(loc, 'owed to us') : undefined)}
-        {seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), pkr(f.supplierPayable))}
-        {seeMoney && tile(I.user, '', t(loc, 'Customers owe'), pkr(f.customerReceivable))}
-        {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), pkr(f.grossProfitMonth), t(loc, 'this month'))}
-        {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), pkr(f.expensesMonth))}
+        {seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(f.supplierPayable))}
+        {seeMoney && tile(I.user, '', t(loc, 'Customers owe'), amt(f.customerReceivable))}
+        {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), amt(f.grossProfitMonth), t(loc, 'this month'))}
+        {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), amt(f.expensesMonth))}
       </div>
 
       <div className="section-head"><h2>{t(loc, 'Needs attention')}</h2></div>

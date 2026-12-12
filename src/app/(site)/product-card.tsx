@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { PublicProduct } from '@/lib/core/products.ts';
-import { pkr } from '@/lib/core/util.ts';
+import { amt } from '@/lib/core/util.ts';
 
 export function ProductCard({ p }: { p: PublicProduct }) {
   return (
@@ -12,7 +12,7 @@ export function ProductCard({ p }: { p: PublicProduct }) {
         {p.category && <span className="pcard-cat">{p.category}</span>}
         <b>{p.name}</b>
         {p.name_ur && <span className="pcard-ur" dir="rtl">{p.name_ur}</span>}
-        <span className="pcard-price">{p.price !== null ? pkr(p.price).replace(/\.00$/, '') : 'Ask for price'}</span>
+        <span className="pcard-price">{p.price !== null ? amt(p.price).replace(/\.00$/, '') : 'Ask for price'}</span>
       </span>
     </Link>
   );

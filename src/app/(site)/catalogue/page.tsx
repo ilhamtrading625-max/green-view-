@@ -6,7 +6,7 @@ import { ProductCard } from '../product-card.tsx';
 
 export const metadata: Metadata = {
   title: 'Biocos products',
-  description: 'Browse Biocos Cosmetics products supplied by Green View Trading Ltd in Pakistan.',
+  description: 'Browse Biocos Cosmetics products supplied by Green View Trading Ltd in Afghanistan.',
 };
 
 export default async function Catalogue({ searchParams }: { searchParams: Promise<{ q?: string; c?: string }> }) {

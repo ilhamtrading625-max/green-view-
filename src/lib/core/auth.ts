@@ -3,7 +3,7 @@ import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'no
 import type { Db } from '../db/types.ts';
 import { insert, update } from '../db/types.ts';
 import { audit } from './audit.ts';
-import { BusinessError, nowPk } from './util.ts';
+import { BusinessError, nowLocal } from './util.ts';
 
 const MAX_FAILS = 5;
 const LOCK_MINUTES = 15;
@@ -57,7 +57,7 @@ export async function createUser(db: Db, data: {
   return db.tx(async (tx) => {
     if (email && (await tx.one('SELECT id FROM users WHERE email = ?', [email]))) throw new BusinessError('duplicate', 'Email already in use.');
     if (phone && (await tx.one('SELECT id FROM users WHERE phone = ?', [phone]))) throw new BusinessError('duplicate', 'Phone already in use.');
-    const now = nowPk();
+    const now = nowLocal();
     const id = await insert(tx, 'users', {
       name: data.name.trim(), email, phone, password_hash: hash, user_type: data.user_type,
       distributor_id: data.user_type === 'distributor' ? data.distributor_id : null,
@@ -77,7 +77,7 @@ export async function createUser(db: Db, data: {
 export async function login(db: Db, loginId: string, password: string, ip: string, ua = '', kind: 'web' | 'api' = 'web'):
   Promise<{ ok: true; token: string; user: User } | { ok: false; error: string }> {
   const lid = loginId.trim().toLowerCase();
-  const now = nowPk();
+  const now = nowLocal();
   const since = addMinutes(now, -LOCK_MINUTES);
   const fails = await db.one<{ n: number }>(
     'SELECT COUNT(*) AS n FROM login_logs WHERE success = 0 AND (login = ? OR ip_address = ?) AND created_at >= ?', [lid, ip, since]);
@@ -118,7 +118,7 @@ export async function login(db: Db, loginId: string, password: string, ip: strin
 /** Resolve a session token to an active user, or null. */
 export async function userFromToken(db: Db, token: string | undefined | null): Promise<User | null> {
   if (!token) return null;
-  const now = nowPk();
+  const now = nowLocal();
   const s = await db.one<{ id: number; user_id: number; expires_at: string }>('SELECT id, user_id, expires_at FROM sessions WHERE token_hash = ?', [sha256(token)]);
   if (!s || s.expires_at < now) return null;
   const u = await db.one<User & { password_hash?: string }>(
@@ -140,7 +140,7 @@ export async function logout(db: Db, token: string): Promise<void> {
 export async function changePassword(db: Db, userId: number, newPassword: string, actorId: number | null): Promise<void> {
   const hash = await hashPassword(newPassword);
   await db.tx(async (tx) => {
-    await update(tx, 'users', { password_hash: hash, password_changed_at: nowPk(), updated_at: nowPk() }, 'id = ?', [userId]);
+    await update(tx, 'users', { password_hash: hash, password_changed_at: nowLocal(), updated_at: nowLocal() }, 'id = ?', [userId]);
     await tx.run('DELETE FROM sessions WHERE user_id = ?', [userId]);
     await audit(tx, actorId, 'user.password_changed', 'users', userId, null, null);
   });
@@ -151,7 +151,7 @@ export async function setUserStatus(db: Db, userId: number, status: 'active' | '
   if (!u) throw new BusinessError('not_found', 'User not found.');
   if (u.user_type === 'owner') throw new BusinessError('forbidden', 'The owner account cannot be suspended.');
   await db.tx(async (tx) => {
-    await update(tx, 'users', { status, updated_at: nowPk() }, 'id = ?', [userId]);
+    await update(tx, 'users', { status, updated_at: nowLocal() }, 'id = ?', [userId]);
     if (status === 'suspended') await tx.run('DELETE FROM sessions WHERE user_id = ?', [userId]);
     await audit(tx, actorId, `user.${status}`, 'users', userId, { status: u.status }, { status });
   });

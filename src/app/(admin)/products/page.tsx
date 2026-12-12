@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { pageGuard, dbReady, locale } from '@/lib/server/context.ts';
 import { listCategories, listProducts } from '@/lib/core/products.ts';
-import { pkr } from '@/lib/core/util.ts';
+import { amt } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
 import { addCategory } from './actions.ts';
 
@@ -58,9 +58,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               <b>{p.name}</b>
               <span className="muted">{p.sku}{p.category ? ` · ${p.category}` : ''}{p.status !== 'active' ? ` · ${t(loc, 'Inactive')}` : ''}</span>
               <span className="pprices">
-                <span>{t(loc, 'Retail')} <b className="money">{pkr(p.retail_price).replace(/\.00$/, '')}</b></span>
-                <span>{t(loc, 'Distributor')} <b className="money">{pkr(p.distributor_price).replace(/\.00$/, '')}</b></span>
-                {seeCost && p.purchase_price !== null && <span>{t(loc, 'Cost')} <b className="money">{pkr(p.purchase_price).replace(/\.00$/, '')}</b></span>}
+                <span>{t(loc, 'Retail')} <b className="money">{amt(p.retail_price).replace(/\.00$/, '')}</b></span>
+                <span>{t(loc, 'Distributor')} <b className="money">{amt(p.distributor_price).replace(/\.00$/, '')}</b></span>
+                {seeCost && p.purchase_price !== null && <span>{t(loc, 'Cost')} <b className="money">{amt(p.purchase_price).replace(/\.00$/, '')}</b></span>}
               </span>
             </span>
             <span className={`stockbadge ${p.min_stock > 0 && p.stock < p.min_stock ? 'low' : ''}`}>{p.stock} {p.unit}</span>

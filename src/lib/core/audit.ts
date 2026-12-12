@@ -1,6 +1,6 @@
 import type { Db } from '../db/types.ts';
 import { insert } from '../db/types.ts';
-import { nowPk } from './util.ts';
+import { nowLocal } from './util.ts';
 
 const HIDDEN = new Set(['password', 'password_hash', 'token', 'token_hash']);
 
@@ -14,6 +14,6 @@ export async function audit(db: Db, userId: number | null, action: string, subje
   oldValues: unknown, newValues: unknown, ip: string | null = null): Promise<void> {
   await insert(db, 'activity_log', {
     user_id: userId, action, subject_type: subjectType, subject_id: subjectId,
-    old_values: clean(oldValues), new_values: clean(newValues), ip_address: ip, created_at: nowPk(),
+    old_values: clean(oldValues), new_values: clean(newValues), ip_address: ip, created_at: nowLocal(),
   });
 }

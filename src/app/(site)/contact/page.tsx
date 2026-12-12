@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { company, waLink } from '../site-data.ts';
 import { InquiryForm } from '../inquiry-form.tsx';
 
-export const metadata: Metadata = { title: 'Contact', description: 'Contact Green View Trading Ltd for Biocos Cosmetics prices and supply in Pakistan.' };
+export const metadata: Metadata = { title: 'Contact', description: 'Contact Green View Trading Ltd for Biocos Cosmetics prices and supply in Afghanistan.' };
 
 export default async function Contact({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
   const sp = await searchParams;

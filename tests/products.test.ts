@@ -115,17 +115,19 @@ test('pictures: type checked from bytes, size limited, hidden products not serve
 
 test('settings: owner edits company details with validation; WhatsApp number format; inquiries', async () => {
   const { db, owner, store } = await setup();
-  await updateSettings(db, owner, { company_phone: '0300 1234567', company_whatsapp: '0300-1234567', company_address: 'Main Bazaar, Peshawar', password: 'x' } as any);
+  await updateSettings(db, owner, { company_phone: '070 123 4567', company_whatsapp: '0701234567', company_address: 'Mandawi, Kabul', password: 'x' } as any);
   const s = await getSettings(db);
-  assert.equal(s.company_address, 'Main Bazaar, Peshawar');
+  assert.equal(s.company_address, 'Mandawi, Kabul');
   assert.equal(s.password, undefined, 'unknown keys ignored');
   await assert.rejects(updateSettings(db, owner, { company_phone: 'call me' }), /phone number/);
-  await assert.rejects(updateSettings(db, store, { company_phone: '0300 1234567' }), /do not have permission/);
-  assert.equal(whatsappNumber('0300-1234567'), '923001234567');
-  assert.equal(whatsappNumber('+92 300 1234567'), '923001234567');
+  await assert.rejects(updateSettings(db, store, { company_phone: '070 123 4567' }), /do not have permission/);
+  assert.equal(whatsappNumber('070 123 4567'), '93701234567');
+  assert.equal(whatsappNumber('+93 79 987 6543'), '93799876543');
+  assert.equal(whatsappNumber('0093701234567'), '93701234567');
+  assert.equal(whatsappNumber('0300-1234567'), '923001234567', 'Pakistani numbers still work');
   assert.equal(whatsappNumber('12345'), null);
-  await createInquiry(db, { name: 'Ayesha', phone: '03211234567', city: 'Lahore', message: 'Price list please', product: 'Face Wash' });
+  await createInquiry(db, { name: 'Ahmad', phone: '0781234567', city: 'Herat', message: 'Price list please', product: 'Face Wash' });
   await assert.rejects(createInquiry(db, { name: '', phone: '0321' }), /name/);
-  for (let i = 0; i < 4; i++) await createInquiry(db, { name: 'A', phone: '03211234567' });
-  await assert.rejects(createInquiry(db, { name: 'A', phone: '03211234567' }), /already have your messages/);
+  for (let i = 0; i < 4; i++) await createInquiry(db, { name: 'A', phone: '0781234567' });
+  await assert.rejects(createInquiry(db, { name: 'A', phone: '0781234567' }), /already have your messages/);
 });

@@ -18,14 +18,21 @@ export const r3 = (v: unknown): number => Math.round(Number(v ?? 0) * 1000) / 10
 /** Round to 4 decimals (unit cost). */
 export const r4 = (v: unknown): number => Math.round(Number(v ?? 0) * 10000) / 10000;
 
-/** Current date-time in Pakistan Standard Time, as 'YYYY-MM-DD HH:MM:SS'. */
-export function nowPk(): string {
-  const d = new Date(Date.now() + 5 * 3600 * 1000);
+/** Business time zone: Afghanistan Time (Asia/Kabul, UTC+4:30, no daylight saving). */
+export const TZ_OFFSET_MINUTES = 270;
+export const TZ_NAME = 'Asia/Kabul';
+
+/** Currency used for all amounts. */
+export const CURRENCY = 'AFN';
+
+/** Current date-time in Afghanistan, as 'YYYY-MM-DD HH:MM:SS'. */
+export function nowLocal(): string {
+  const d = new Date(Date.now() + TZ_OFFSET_MINUTES * 60 * 1000);
   return d.toISOString().slice(0, 19).replace('T', ' ');
 }
 
-export function todayPk(): string {
-  return nowPk().slice(0, 10);
+export function todayLocal(): string {
+  return nowLocal().slice(0, 10);
 }
 
 export function assertDate(v: string, field = 'date'): string {
@@ -38,26 +45,11 @@ export function assertDate(v: string, field = 'date'): string {
   return v;
 }
 
-/** Short form for small tiles: 18.4 lakh, 1.2 crore, or plain Rs below one lakh. */
-export function lakh(v: unknown): string {
-  const n = Number(v ?? 0);
-  const a = Math.abs(n);
-  const sign = n < 0 ? '-' : '';
-  if (a >= 1e7) return `${sign}${(a / 1e7).toFixed(1)} crore`;
-  if (a >= 1e5) return `${sign}${(a / 1e5).toFixed(1)} lakh`;
-  return sign + pkr(Math.round(a)).replace(/\.00$/, '');
-}
-
-/** PKR with South Asian grouping: Rs 12,34,567.00 */
-export function pkr(v: unknown, symbol = true): string {
+/** Amount in Afghani with thousands grouping: AFN 1,234,567.00 */
+export function amt(v: unknown, symbol = true): string {
   const n = Number(v ?? 0);
   const neg = n < 0;
   const [int, dec] = Math.abs(n).toFixed(2).split('.');
-  let s = int;
-  if (int.length > 3) {
-    const last3 = int.slice(-3);
-    const rest = int.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
-    s = `${rest},${last3}`;
-  }
-  return `${neg ? '-' : ''}${symbol ? 'Rs ' : ''}${s}.${dec}`;
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${neg ? '-' : ''}${symbol ? CURRENCY + ' ' : ''}${grouped}.${dec}`;
 }

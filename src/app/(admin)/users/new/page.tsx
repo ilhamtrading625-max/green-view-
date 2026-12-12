@@ -14,7 +14,7 @@ export default async function NewUser({ searchParams }: { searchParams: Promise<
       <form action={addUser} className="form card">
         <label>Name<input name="name" required /></label>
         <label>Email (optional if phone given)<input name="email" type="email" /></label>
-        <label>Mobile (optional if email given)<input name="phone" placeholder="03XXXXXXXXX" /></label>
+        <label>Mobile (optional if email given)<input name="phone" placeholder="07XXXXXXXX" /></label>
         <label>Temporary password (at least 8 characters)<input name="password" type="password" minLength={8} required /></label>
         <fieldset style={{ border: 0, padding: 0 }}>
           <legend style={{ fontWeight: 500, marginBottom: 6 }}>Roles</legend>

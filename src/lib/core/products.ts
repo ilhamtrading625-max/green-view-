@@ -5,7 +5,7 @@ import type { Db } from '../db/types.ts';
 import { insert, update } from '../db/types.ts';
 import { audit } from './audit.ts';
 import { can, requirePermission, type User } from './auth.ts';
-import { BusinessError, nowPk, r2, r3, r4, todayPk } from './util.ts';
+import { BusinessError, nowLocal, r2, r3, r4, todayLocal } from './util.ts';
 
 // ───────── Barcodes ─────────
 
@@ -96,7 +96,7 @@ export async function createCategory(db: Db, actor: User, name: string): Promise
   const clean = name.trim().slice(0, 100);
   if (!clean) throw new BusinessError('required', 'Category name is required.');
   if (await db.one('SELECT id FROM product_categories WHERE name = ?', [clean])) throw new BusinessError('duplicate', 'This category already exists.');
-  const now = nowPk();
+  const now = nowLocal();
   const id = await insert(db, 'product_categories', { name: clean, is_active: 1, created_at: now, updated_at: now });
   await audit(db, actor.id, 'category.created', 'product_categories', id, null, { name: clean });
   return id;
@@ -169,14 +169,14 @@ export async function createProduct(db: Db, actor: User, input: ProductInput): P
     if (await tx.one('SELECT id FROM products WHERE sku = ?', [v.sku])) throw new BusinessError('duplicate', `Product code ${v.sku} is already used.`);
     if (v.category_id && !(await tx.one('SELECT id FROM product_categories WHERE id = ?', [v.category_id]))) throw new BusinessError('not_found', 'Category not found.');
     const manual = input.barcode?.trim() ? await checkBarcode(tx, input.barcode) : null;
-    const now = nowPk();
+    const now = nowLocal();
     const id = await insert(tx, 'products', {
       ...v, slug: await uniqueSlug(tx, slugify(v.name)), status: 'active', created_by: actor.id, created_at: now, updated_at: now,
     });
     const code = manual ?? internalBarcode(id);
     await insert(tx, 'product_barcodes', { product_id: id, barcode: code, format: /^\d{13}$/.test(code) ? 'EAN13' : 'CODE128', is_primary: 1, created_at: now, updated_at: now });
     for (const [type, price] of [['purchase', v.purchase_price], ['retail', v.retail_price], ['distributor', v.distributor_price]] as const) {
-      if (price > 0) await insert(tx, 'product_price_history', { product_id: id, price_type: type, old_price: 0, new_price: price, effective_from: todayPk(), reason: 'New product', created_by: actor.id, created_at: now, updated_at: now });
+      if (price > 0) await insert(tx, 'product_price_history', { product_id: id, price_type: type, old_price: 0, new_price: price, effective_from: todayLocal(), reason: 'New product', created_by: actor.id, created_at: now, updated_at: now });
     }
     await audit(tx, actor.id, 'product.created', 'products', id, null, { ...v, barcode: code });
     return id;
@@ -198,11 +198,11 @@ export async function updateProduct(db: Db, actor: User, id: number, input: Prod
     if (r2(old.retail_price) !== v.retail_price) changes.push(['retail', Number(old.retail_price), v.retail_price]);
     if (r2(old.distributor_price) !== v.distributor_price) changes.push(['distributor', Number(old.distributor_price), v.distributor_price]);
     if (changes.length && !(await can(tx, actor, 'products.change_price'))) throw new BusinessError('forbidden', 'You may not change prices. Ask the owner.');
-    const now = nowPk();
+    const now = nowLocal();
     const slug = v.name !== old.name ? await uniqueSlug(tx, slugify(v.name), id) : old.slug;
     await update(tx, 'products', { ...v, slug, updated_at: now }, 'id = ?', [id]);
     for (const [type, from, to] of changes) {
-      await insert(tx, 'product_price_history', { product_id: id, price_type: type, old_price: from, new_price: to, effective_from: todayPk(), reason: reason.slice(0, 500) || null, created_by: actor.id, created_at: now, updated_at: now });
+      await insert(tx, 'product_price_history', { product_id: id, price_type: type, old_price: from, new_price: to, effective_from: todayLocal(), reason: reason.slice(0, 500) || null, created_by: actor.id, created_at: now, updated_at: now });
     }
     if (input.barcode?.trim()) {
       const code = await checkBarcode(tx, input.barcode, id);
@@ -219,7 +219,7 @@ export async function setProductStatus(db: Db, actor: User, id: number, status: 
   await requirePermission(db, actor, 'products.edit');
   const old = await db.one<{ status: string }>('SELECT status FROM products WHERE id = ?', [id]);
   if (!old) throw new BusinessError('not_found', 'Product not found.');
-  await update(db, 'products', { status, updated_at: nowPk() }, 'id = ?', [id]);
+  await update(db, 'products', { status, updated_at: nowLocal() }, 'id = ?', [id]);
   await audit(db, actor.id, `product.${status === 'active' ? 'activated' : 'deactivated'}`, 'products', id, { status: old.status }, { status });
 }
 
@@ -298,7 +298,7 @@ export async function saveProductImage(db: Db, actor: User, productId: number, b
   return db.tx(async (tx) => {
     if (!(await tx.one('SELECT id FROM products WHERE id = ?', [productId]))) throw new BusinessError('not_found', 'Product not found.');
     await tx.run('UPDATE product_images SET is_primary = 0 WHERE product_id = ?', [productId]);
-    const now = nowPk();
+    const now = nowLocal();
     const sha = createHash('sha256').update(bytes).digest('hex');
     const id = await insertBlob(tx, { product_id: productId, mime, data: bytes, size_bytes: bytes.length, sha256: sha, is_primary: 1, created_by: actor.id, created_at: now, updated_at: now });
     await update(tx, 'products', { image_path: `/media/product/${id}`, updated_at: now }, 'id = ?', [productId]);

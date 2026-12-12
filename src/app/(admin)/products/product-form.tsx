@@ -31,7 +31,7 @@ export function ProductForm({ p, cats, canCost, canPrice, action, loc, submitLab
       <label>{t(loc, 'Description')}<textarea name="description" rows={4} maxLength={5000} defaultValue={p?.description ?? ''} /></label>
 
       <fieldset className="prices">
-        <legend>{t(loc, 'Prices (PKR)')}</legend>
+        <legend>{t(loc, 'Prices (AFN)')}</legend>
         {priceNote && <p className="muted" style={{ margin: '0 0 8px', fontSize: 13 }}>{priceNote}</p>}
         <div className="grid3">
           {canCost && <label>{t(loc, 'Purchase cost')}<input name="purchase_price" type="number" min="0" step="0.01" inputMode="decimal" defaultValue={p?.purchase_price ?? ''} readOnly={!canPrice} /></label>}

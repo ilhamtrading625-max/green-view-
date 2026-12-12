@@ -52,7 +52,7 @@ export function mysqlDb(): Db {
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
       connectionLimit: 5,
-      timezone: '+05:00',
+      timezone: '+04:30',
       dateStrings: true,
       charset: 'utf8mb4',
       multipleStatements: false,

@@ -2,7 +2,7 @@
 // Rule: stock_balances always equals the sum of stock_movements for the same product/batch/location.
 import type { Db } from '../db/types.ts';
 import { insert, update } from '../db/types.ts';
-import { assertDate, BusinessError, nowPk, r3, r4 } from './util.ts';
+import { assertDate, BusinessError, nowLocal, r3, r4 } from './util.ts';
 
 export interface MoveCtx {
   date: string;
@@ -37,7 +37,7 @@ export async function upsertBatch(db: Db, b: {
   if (b.mfgDate && b.expiryDate && b.expiryDate <= b.mfgDate) throw new BusinessError('invalid_date', 'Expiry date must be after manufacturing date.');
   const existing = await db.one<{ id: number; unit_cost: string; expiry_date: string | null }>(
     `SELECT id, unit_cost, expiry_date FROM batches WHERE product_id = ? AND batch_no = ?${db.lock}`, [b.productId, batchNo]);
-  const now = nowPk();
+  const now = nowLocal();
   if (!existing) {
     return insert(db, 'batches', {
       product_id: b.productId, batch_no: batchNo, mfg_date: b.mfgDate ?? null, expiry_date: b.expiryDate ?? null,
@@ -72,7 +72,7 @@ export async function move(db: Db, productId: number, batchId: number, warehouse
         throw new BusinessError('insufficient_stock', `Not enough stock: available ${current}, required ${-q}.`);
       }
     }
-    const now = nowPk();
+    const now = nowLocal();
     if (bal) await update(tx, 'stock_balances', { quantity: next, updated_at: now }, 'id = ?', [bal.id]);
     else await insert(tx, 'stock_balances', { product_id: productId, batch_id: batchId, warehouse_id: warehouseId, quantity: next, updated_at: now });
     return insert(tx, 'stock_movements', {

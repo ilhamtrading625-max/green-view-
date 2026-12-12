@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageGuard, dbReady, locale } from '@/lib/server/context.ts';
 import { barcodeSvg, getProduct, isValidEan13, listCategories, priceHistory } from '@/lib/core/products.ts';
-import { pkr } from '@/lib/core/util.ts';
+import { amt } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
 import { editProduct, toggleProduct } from '../actions.ts';
 import { ProductForm } from '../product-form.tsx';
@@ -62,7 +62,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             <ProductForm p={{ ...p, description: extra?.description, track_expiry: Number(extra?.track_expiry ?? 1) }} cats={cats} loc={loc} action={editProduct}
               submitLabel={t(loc, 'Save changes')} canCost={owner || perms.has('products.view_cost')} canPrice={owner || perms.has('products.change_price')} />
           ) : (
-            <div className="card"><p>{t(loc, 'Retail')}: {pkr(p.retail_price)} · {t(loc, 'Distributor')}: {pkr(p.distributor_price)}</p></div>
+            <div className="card"><p>{t(loc, 'Retail')}: {amt(p.retail_price)} · {t(loc, 'Distributor')}: {amt(p.distributor_price)}</p></div>
           )}
           {history.length > 0 && (
             <section style={{ marginTop: 16 }}>
@@ -73,7 +73,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                   <tbody>
                     {history.map((h, i) => (
                       <tr key={i}><td>{String(h.effective_from).slice(0, 10)}</td><td>{t(loc, h.price_type)}{h.reason ? <div className="muted" style={{ fontSize: 12 }}>{h.reason}</div> : null}</td>
-                        <td className="num money">{pkr(h.old_price)}</td><td className="num money">{pkr(h.new_price)}</td><td>{h.name ?? '—'}</td></tr>
+                        <td className="num money">{amt(h.old_price)}</td><td className="num money">{amt(h.new_price)}</td><td>{h.name ?? '—'}</td></tr>
                     ))}
                   </tbody>
                 </table>

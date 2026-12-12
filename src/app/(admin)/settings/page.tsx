@@ -39,7 +39,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             {k === 'website_about' || k === 'company_address'
               ? <textarea name={k} rows={k === 'website_about' ? 6 : 2} maxLength={def.max} defaultValue={s[k] ?? ''} />
               : <input name={k} maxLength={def.max} defaultValue={s[k] ?? ''} inputMode={def.kind === 'phone' || def.kind === 'int' ? 'numeric' : undefined}
-                  type={def.kind === 'email' ? 'email' : 'text'} placeholder={def.kind === 'phone' ? '0300 1234567' : undefined} />}
+                  type={def.kind === 'email' ? 'email' : 'text'} placeholder={def.kind === 'phone' ? '070 123 4567' : undefined} />}
           </label>
         ))}
         <button className="btn" type="submit">{t(loc, 'Save')}</button>

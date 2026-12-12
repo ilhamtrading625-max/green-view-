@@ -29,7 +29,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       </form>
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Time (PKT)</th><th>User</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+          <thead><tr><th>Time (Kabul)</th><th>User</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
           <tbody>
             {rows.slice(0, per).map((r) => (
               <tr key={r.id}>
