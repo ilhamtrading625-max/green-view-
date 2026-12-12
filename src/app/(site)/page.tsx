@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { dbReady, locale } from '@/lib/server/context.ts';
 import { t } from '@/lib/i18n.ts';
-import { publicProducts } from '@/lib/core/products.ts';
+import { publicCategories, publicProducts } from '@/lib/core/products.ts';
 import { company } from './site-data.ts';
 import { ProductCard } from './product-card.tsx';
 
@@ -11,10 +11,22 @@ export const metadata: Metadata = {
   description: 'Green View Trading Ltd is an authorised distributor of Biocos Cosmetics in Afghanistan. Browse the product catalogue and contact us on WhatsApp.',
 };
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ c?: string; q?: string }> }) {
+  const sp = await searchParams;
   const c = await company();
   const loc = await locale();
-  const products = await publicProducts(await dbReady(), { limit: 8 });
+  const db = await dbReady();
+  const cats = await publicCategories(db);
+  const cat = sp.c && cats.includes(sp.c) ? sp.c : undefined;
+  const q = sp.q?.trim().slice(0, 100) || undefined;
+  const products = await publicProducts(db, { category: cat, q });
+  const link = (k?: string) => {
+    const qs = new URLSearchParams();
+    if (q) qs.set('q', q);
+    if (k) qs.set('c', k);
+    const s = qs.toString();
+    return `/${s ? `?${s}` : ''}#products`;
+  };
   return (
     <>
       <section className="s-hero">
@@ -33,13 +45,24 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="s-sec">
+      <section className="s-sec" id="products">
         <div className="s-sec-head">
           <h2>{t(loc, 'Our products')}</h2>
-          <Link href="/catalogue">{t(loc, 'See all')} →</Link>
+          <span className="s-count">{products.length}</span>
         </div>
+        <form method="get" action="/#products" className="s-search" role="search">
+          {cat && <input type="hidden" name="c" value={cat} />}
+          <input name="q" defaultValue={q ?? ''} placeholder={t(loc, 'Search products')} aria-label={t(loc, 'Search products')} />
+          <button className="s-btn" type="submit">{t(loc, 'Search')}</button>
+        </form>
+        {cats.length > 0 && (
+          <nav className="s-chips s-chips-scroll" aria-label={t(loc, 'Categories')}>
+            <Link href={link()} className={!cat ? 'on' : ''}>{t(loc, 'All')}</Link>
+            {cats.map((k) => <Link key={k} href={link(k)} className={cat === k ? 'on' : ''}>{t(loc, k)}</Link>)}
+          </nav>
+        )}
         {products.length === 0
-          ? <p className="s-empty">{t(loc, 'Our product catalogue is being prepared. Please contact us for the current product list.')}</p>
+          ? <p className="s-empty">{q || cat ? t(loc, 'No products found. Try another search.') : t(loc, 'Our product catalogue is being prepared. Please contact us for the current product list.')}</p>
           : <div className="pgrid">{products.map((p) => <ProductCard key={p.slug} p={p} loc={loc} />)}</div>}
       </section>
 

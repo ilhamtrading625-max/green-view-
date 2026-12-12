@@ -1,7 +1,7 @@
 // Inserts reference data. Safe to run more than once: existing rows are left untouched.
 import type { Db } from '../db/types.ts';
 import { insert } from '../db/types.ts';
-import { CHART_OF_ACCOUNTS, DEFAULT_ROLES, DEFAULT_SETTINGS, EXPENSE_CATEGORIES, NUMBER_SEQUENCES, PERMISSIONS, PROVINCES } from './catalog.ts';
+import { CHART_OF_ACCOUNTS, DEFAULT_ROLES, DEFAULT_SETTINGS, EXPENSE_CATEGORIES, guessCategory, PRODUCT_CATEGORIES, NUMBER_SEQUENCES, PERMISSIONS, PROVINCES } from './catalog.ts';
 import { nowLocal } from './util.ts';
 
 export async function seed(db: Db): Promise<void> {
@@ -105,6 +105,18 @@ export async function seed(db: Db): Promise<void> {
     // Biocos bills and is paid in Pakistani rupees; switch it while its account has no entries yet.
     await tx.run(`UPDATE suppliers SET currency = 'PKR' WHERE code = 'BIOCOS' AND currency = 'AFN'
       AND NOT EXISTS (SELECT 1 FROM journal_lines l WHERE l.party_type = 'supplier' AND l.party_id = suppliers.id)`);
+
+    // Product groups, and a first group for every product that has none (owner can change it on the product page).
+    for (const name of PRODUCT_CATEGORIES) {
+      if (!(await tx.one('SELECT id FROM product_categories WHERE name = ?', [name]))) {
+        await insert(tx, 'product_categories', { name, is_active: 1, created_at: now, updated_at: now });
+      }
+    }
+    const catIds = new Map((await tx.all<{ id: number; name: string }>('SELECT id, name FROM product_categories')).map((c) => [c.name, c.id] as const));
+    for (const p of await tx.all<{ id: number; name: string }>('SELECT id, name FROM products WHERE category_id IS NULL')) {
+      const cid = catIds.get(guessCategory(p.name));
+      if (cid) await tx.run('UPDATE products SET category_id = ?, updated_at = ? WHERE id = ?', [cid, now, p.id]);
+    }
 
     // Default fiscal year 1 July – 30 June (kept from the first setup; can be changed by the owner later).
     const y = Number(now.slice(0, 4));

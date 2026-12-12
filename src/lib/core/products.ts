@@ -6,6 +6,7 @@ import { insert, update } from '../db/types.ts';
 import { audit } from './audit.ts';
 import { can, requirePermission, type User } from './auth.ts';
 import { BusinessError, nowLocal, r2, r3, r4, todayLocal } from './util.ts';
+import { PRODUCT_CATEGORIES } from './catalog.ts';
 
 // ───────── Barcodes ─────────
 
@@ -349,5 +350,6 @@ export async function publicCategories(db: Db): Promise<string[]> {
   const rows = await db.all<{ name: string }>(
     `SELECT DISTINCT c.name FROM product_categories c JOIN products p ON p.category_id = c.id
       WHERE c.is_active = 1 AND p.status = 'active' AND p.show_on_website = 1 ORDER BY c.name`);
-  return rows.map((r) => r.name);
+  const rank = (n: string) => { const i = PRODUCT_CATEGORIES.indexOf(n); return i < 0 ? 99 : i; };
+  return rows.map((r) => r.name).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }

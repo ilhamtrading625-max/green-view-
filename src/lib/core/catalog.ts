@@ -192,3 +192,19 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   tax_enabled: '0',
   expiry_alert_days: '90',
 };
+
+/** Website / catalogue product groups, in the order they are shown. */
+export const PRODUCT_CATEGORIES = ['Beauty Creams', 'Skin Treatment', 'Serums', 'Face Wash', 'Body Care', 'Hair Care', 'Soaps', 'Special Care'];
+
+/** Best-guess group for a Biocos product name (used once for products that have no category yet). */
+export function guessCategory(name: string): string {
+  const n = name.toUpperCase();
+  if (n.includes('SOAP')) return 'Soaps';
+  if (n.includes('SERUM')) return 'Serums';
+  if (n.includes('FACEWASH') || n.includes('FACE WASH')) return 'Face Wash';
+  if (/BODY WASH|BODY LOTION|ALOEVERA GEL|HAND & FEET|ROSE WATER|HAIR REMOV/.test(n)) return 'Body Care';
+  if (n.includes('HAIR')) return 'Hair Care';
+  if (/PLUMP|HIPPX|LIFT UP|STRETCH/.test(n)) return 'Special Care';
+  if (/DARK SPOT|KOJIC|ARBUTIN|NO TACHE|ACNE|ANTI MARK|SENSITIVE|SUN BLOCK|BLEACH|UBTAN/.test(n)) return 'Skin Treatment';
+  return 'Beauty Creams';
+}
