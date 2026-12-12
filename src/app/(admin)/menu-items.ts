@@ -1,11 +1,11 @@
 // One list for the side menu, the phone bottom bar and the "More" page.
-// [label, link, permission needed, ready yet?, icon]
-export const MENU: Array<[string, string, string, boolean, string]> = [
+// [label, link, permission needed, ready yet?, icon, short label for the phone bar]
+export const MENU: Array<[string, string, string, boolean, string, string?]> = [
   ['Dashboard', '/dashboard', 'dashboard.view', true, 'home'],
   ['Products', '/products', 'products.view', true, 'tag'],
   ['Inventory', '/inventory', 'inventory.view', false, 'box'],
-  ['Biocos account', '/biocos', 'suppliers.view', true, 'factory'],
-  ['Exchange rates', '/rates', 'fx.view', true, 'swap'],
+  ['Biocos account', '/biocos', 'suppliers.view', true, 'factory', 'Biocos'],
+  ['Exchange rates', '/rates', 'fx.view', true, 'swap', 'Rates'],
   ['Purchases', '/purchases', 'purchases.view', false, 'truck'],
   ['Sales', '/sales', 'sales.view', false, 'bag'],
   ['Customers', '/customers', 'customers.view', false, 'people'],

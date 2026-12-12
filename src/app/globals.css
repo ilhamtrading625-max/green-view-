@@ -293,3 +293,24 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 .hist-main .muted { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hist-amt { flex: none; text-align: end; display: flex; flex-direction: column; font-size: 14px; font-weight: 700; }
 .hist-amt .muted { font-size: 11px; font-weight: 400; }
+
+.tile-link { text-decoration: none; color: var(--ink); position: relative; transition: box-shadow .15s; }
+.tile-link:hover { color: var(--ink); box-shadow: 0 6px 18px rgba(0,60,25,.10); }
+.tile-go { position: absolute; top: 12px; inset-inline-end: 14px; font-size: 22px; color: var(--muted); line-height: 1; }
+[dir='rtl'] .tile-go { transform: scaleX(-1); }
+
+.sumbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+@media (min-width: 861px) { .sumbar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sumbar > div { background: var(--card); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sumbar span { font-size: 12px; color: var(--muted); }
+.sumbar b { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.sumbar small { font-size: 11px; color: var(--muted); }
+.yearblock { margin-top: 18px; }
+.yearhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; background: var(--green); color: #fff; border-radius: 14px 14px 0 0; padding: 10px 14px; font-size: 12px; }
+.yearhead > b { font-size: 18px; margin-inline-end: 4px; }
+.yearhead span b { font-size: 13px; }
+.yearblock .list { border-radius: 0 0 var(--radius) var(--radius); }
+.hist.t-invoice .hist-amt { color: var(--ink); }
+.hist.t-receipt .hist-amt, .hist.t-credit_note .hist-amt, .hist.t-credit_adjustment .hist-amt { color: var(--green-ink); }
+.actionbox summary { cursor: pointer; list-style: none; }
+.actionbox summary::-webkit-details-marker { display: none; }

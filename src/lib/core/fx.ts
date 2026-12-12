@@ -85,7 +85,14 @@ export async function supplierFx(db: Db, supplierId: number): Promise<SupplierFx
       WHERE a.code = ? AND l.party_type = 'supplier' AND l.party_id = ?`, [ACC.supplierAP, supplierId]);
   const owedBase = fromPaisa(toPaisa(b?.cr) - toPaisa(b?.dr));
   const owedFc = s.currency === BASE ? owedBase : fromPaisa(toPaisa(b?.fcr) - toPaisa(b?.fdr));
-  const latestRate = s.currency === BASE ? { rate: 1, date: todayLocal() } : await rateOn(db, s.currency);
+  let latestRate = s.currency === BASE ? { rate: 1, date: todayLocal() } : await rateOn(db, s.currency);
+  if (!latestRate && s.currency !== BASE) {
+    // No daily rate entered yet: use the last rate recorded on this account (e.g. the opening balance).
+    const last = await db.one<{ fx_rate: string; entry_date: string }>(
+      `SELECT l.fx_rate, e.entry_date FROM journal_lines l JOIN journal_entries e ON e.id = l.journal_entry_id
+        WHERE l.party_type = 'supplier' AND l.party_id = ? AND l.fx_rate IS NOT NULL ORDER BY e.entry_date DESC, l.id DESC LIMIT 1`, [supplierId]);
+    if (last) latestRate = { rate: Number(last.fx_rate), date: String(last.entry_date).slice(0, 10) };
+  }
   return {
     id: s.id, name: s.name, currency: s.currency, owedFc, owedBase,
     owedBaseToday: latestRate ? fromPaisa(Math.round(owedFc * latestRate.rate * 100)) : null,

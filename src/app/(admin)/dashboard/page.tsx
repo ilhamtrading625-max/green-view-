@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { pageGuard, db, locale } from '@/lib/server/context.ts';
 import { attention, dashboardFigures, salesTrend } from '@/lib/core/dashboard.ts';
 import { supplierFx } from '@/lib/core/fx.ts';
@@ -34,14 +35,17 @@ export default async function Dashboard() {
   const maxDay = Math.max(0, ...week.map((x) => x.amount));
   const weekTotal = week.reduce((s, x) => s + x.amount, 0);
 
-  const tile = (icon: React.ReactNode, tone: '' | 'amber' | 'red', label: string, value: string, note?: string) => (
-    <div className="tile" key={label}>
+  const tile = (icon: React.ReactNode, tone: '' | 'amber' | 'red', label: string, value: string, note?: string, href?: string) => {
+    const body = (
+      <>
       <span className={`ic ${tone}`}><Ico d={icon} /></span>
       <span className="lbl">{label}</span>
       <span className="val money">{value}</span>
       {note && <span className="note">{note}</span>}
-    </div>
-  );
+      </>
+    );
+    return href ? <Link href={href} className="tile tile-link" key={label}>{body}<span className="tile-go" aria-hidden="true">›</span></Link> : <div className="tile" key={label}>{body}</div>;
+  };
 
   const items: Array<[string, string, string]> = [];
   if (alerts.lowStock > 0) items.push(['#d97706', `${alerts.lowStock} ${t(loc, 'products low on stock')}`, t(loc, 'Reorder')]);
@@ -74,14 +78,14 @@ export default async function Dashboard() {
       </section>
 
       <div className="tiles">
-        {seeMoney && tile(I.box, '', t(loc, 'Stock value'), amt(f.stockValue))}
+        {seeMoney && tile(I.box, '', t(loc, 'Stock value'), amt(f.stockValue), undefined, '/products')}
         {seeMoney && tile(I.cash, '', t(loc, 'Cash and bank'), amt(f.cashBank))}
         {seeMoney && tile(I.people, 'amber', t(loc, 'Distributor accounts'), amt(Math.abs(f.distributorNet)),
           f.distributorNet < 0 ? t(loc, 'advance held') : f.distributorNet > 0 ? t(loc, 'owed to us') : undefined)}
         {seeMoney && biocos && biocos.currency !== 'AFN'
           ? tile(I.factory, 'red', t(loc, 'Payable to Biocos'), `PKR ${amt(biocos.owedFc, false).replace(/\.00$/, '')}`,
-              biocos.owedBaseToday !== null ? `≈ ${amt(biocos.owedBaseToday).replace(/\.00$/, '')} ${t(loc, "at today's rate")}` : t(loc, 'Enter a PKR rate to see AFN'))
-          : seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(f.supplierPayable))}
+              biocos.owedBaseToday !== null ? `≈ ${amt(biocos.owedBaseToday).replace(/\.00$/, '')} ${t(loc, "at today's rate")}` : t(loc, 'Enter a PKR rate to see AFN'), '/biocos')
+          : seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(f.supplierPayable), undefined, '/biocos')}
         {seeMoney && tile(I.user, '', t(loc, 'Customers owe'), amt(f.customerReceivable))}
         {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), amt(f.grossProfitMonth), t(loc, 'this month'))}
         {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), amt(f.expensesMonth))}

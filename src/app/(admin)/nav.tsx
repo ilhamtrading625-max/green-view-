@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export interface NavItem { href: string; label: string; ready: boolean; icon: string }
+export interface NavItem { href: string; label: string; ready: boolean; icon: string; short?: string }
 
 const ICONS: Record<string, React.ReactNode> = {
   home: <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -57,7 +57,7 @@ export function BottomNav({ items, moreLabel }: { items: NavItem[]; moreLabel: s
     <nav className="bottom-nav" aria-label="Main">
       {shown.map((it) => (
         <Link key={it.href} href={it.href} className={isActive(path, it.href) ? 'active' : ''}>
-          <Icon name={it.icon} />{it.label}
+          <Icon name={it.icon} />{it.short ?? it.label}
         </Link>
       ))}
       <Link href="/menu" className={isActive(path, '/menu') ? 'active' : ''}><Icon name="menu" />{moreLabel}</Link>

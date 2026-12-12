@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const loc = await locale();
   const isOwner = user.user_type === 'owner';
   const items: NavItem[] = MENU.filter(([, , p]) => isOwner || perms.has(p))
-    .map(([label, href, , ready, icon]) => ({ href, label: t(loc, label), ready, icon }));
+    .map(([label, href, , ready, icon, short]) => ({ href, label: t(loc, label), ready, icon, short: short ? t(loc, short) : undefined }));
 
   const langForm = (
     <form action={setLanguage} className="inline">

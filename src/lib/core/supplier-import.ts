@@ -279,6 +279,9 @@ export async function postStatement(db: Db, actor: User, batchId: number, ratePe
 
     // Opening balance = statement closing, at the last statement date (only once, before any other Biocos entry).
     let openingPosted = false;
+    if (sum.last && !(await tx.one("SELECT id FROM exchange_rates WHERE rate_date = ? AND from_currency = 'PKR' AND to_currency = 'AFN'", [sum.last]))) {
+      await insert(tx, 'exchange_rates', { rate_date: sum.last, from_currency: 'PKR', to_currency: 'AFN', rate, source: 'Statement import', note: sum.fileName.slice(0, 255), created_by: actor.id, created_at: now, updated_at: now });
+    }
     if (!hadEntries && sum.closing !== 0 && sum.last) {
       await supplierOpening(tx, actor, { supplierId, date: sum.last, amountFc: sum.closing, rate, note: `Balance per Biocos statement (${sum.fileName})` });
       openingPosted = true;
