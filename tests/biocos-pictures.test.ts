@@ -24,6 +24,8 @@ test('fills missing pictures from the Biocos site, skips ones that have a pictur
   const fetcher = async (url: string) => {
     calls.push(url);
     if (url.includes('organic-rose-water')) return { ok: false, status: 404, json: async () => ({}), arrayBuffer: async () => new ArrayBuffer(0) };
+    if (url.includes('neem-soap.json')) return { ok: true, status: 200, json: async () => ({ product: { images: [{ src: 'https://cdn.shopify.com/bad.png' }, { src: 'https://cdn.shopify.com/good.png' }] } }), arrayBuffer: async () => new ArrayBuffer(0) };
+    if (url.includes('/bad.png')) return { ok: true, status: 200, json: async () => ({}), arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
     if (url.endsWith('.json')) return { ok: true, status: 200, json: async () => ({ product: { image: { src: `//cdn.shopify.com/x/${url.split('/').pop()}.png?v=1` } } }), arrayBuffer: async () => new ArrayBuffer(0) };
     return { ok: true, status: 200, json: async () => ({}), arrayBuffer: async () => PNG.slice().buffer };
   };
@@ -35,7 +37,7 @@ test('fills missing pictures from the Biocos site, skips ones that have a pictur
   assert.equal(r.failed[0].name, 'ROSE WATER');
   // hair colour shared one page and one picture download
   assert.equal(calls.filter((u) => u.includes('hair-color')).length, 2);
-  assert.ok(calls.some((u) => u.startsWith('https://cdn.shopify.com/') && u.includes('width=900')));
+  assert.ok(calls.some((u) => u.startsWith('https://cdn.shopify.com/') && u.includes('width=900') && u.includes('format=jpg')));
   const n = await db.one<{ n: number }>('SELECT COUNT(*) AS n FROM product_images WHERE is_primary = 1');
   assert.equal(Number(n!.n), 4);
 });

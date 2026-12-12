@@ -66,9 +66,11 @@ type Fetcher = (url: string, init?: { signal?: AbortSignal; headers?: Record<str
 
 export interface PictureResult { done: string[]; skipped: string[]; noMatch: string[]; failed: Array<{ name: string; reason: string }> }
 
-function pictureUrl(src: string): string {
+/** A plain JPEG of a sensible size (also turns animated pictures into one still picture). */
+function pictureUrl(src: string, width: number): string {
   const u = new URL(src.startsWith('//') ? `https:${src}` : src);
-  u.searchParams.set('width', '900');
+  u.searchParams.set('width', String(width));
+  u.searchParams.set('format', 'jpg');
   return u.toString();
 }
 
@@ -83,15 +85,18 @@ export async function fetchBiocosPictures(db: Db, actor: User, opts: { replace?:
   const bytesCache = new Map<string, Promise<Uint8Array>>();
   const headers = { 'User-Agent': 'GreenViewERP/1.0 (authorised Biocos distributor)' };
 
+  // All pictures of a product page, best first, each at two sizes.
   const srcFor = (handle: string) => {
     if (!srcCache.has(handle)) {
       srcCache.set(handle, (async () => {
         const r = await get(`${BIOCOS_SITE}/products/${encodeURIComponent(handle)}.json`, { signal: AbortSignal.timeout(20000), headers });
-        if (!r.ok) throw new Error(`product page ${r.status}`);
+        if (!r.ok) throw new Error(`Biocos page not found (${r.status})`);
         const j = await r.json();
-        const src = j?.product?.image?.src ?? j?.product?.images?.[0]?.src;
-        if (!src || typeof src !== 'string') throw new Error('no picture on the Biocos page');
-        return pictureUrl(src);
+        const srcs = [j?.product?.image?.src, ...((j?.product?.images ?? []) as Array<{ src?: string }>).map((i) => i?.src)]
+          .filter((x): x is string => typeof x === 'string' && x.length > 0);
+        const uniq = [...new Set(srcs)].slice(0, 4);
+        if (!uniq.length) throw new Error('no picture on the Biocos page');
+        return uniq.flatMap((x) => [pictureUrl(x, 900), pictureUrl(x, 600)]);
       })());
     }
     return srcCache.get(handle)!;
@@ -99,12 +104,25 @@ export async function fetchBiocosPictures(db: Db, actor: User, opts: { replace?:
   const bytesFor = (url: string) => {
     if (!bytesCache.has(url)) {
       bytesCache.set(url, (async () => {
-        const r = await get(url, { signal: AbortSignal.timeout(30000), headers });
-        if (!r.ok) throw new Error(`picture ${r.status}`);
+        const r = await get(url, { signal: AbortSignal.timeout(30000), headers: { ...headers, Accept: 'image/jpeg,image/png,image/webp' } });
+        if (!r.ok) throw new Error(`picture download failed (${r.status})`);
         return new Uint8Array(await r.arrayBuffer());
       })());
     }
     return bytesCache.get(url)!;
+  };
+  /** Try each candidate until one downloads and passes the picture checks. */
+  const firstGood = async (handle: string, productId: number): Promise<void> => {
+    let last: unknown = new Error('no picture');
+    for (const url of await srcFor(handle)) {
+      try {
+        await saveProductImage(db, actor, productId, await bytesFor(url));
+        return;
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
   };
 
   const todo = products.filter((p) => {
@@ -112,16 +130,13 @@ export async function fetchBiocosPictures(db: Db, actor: User, opts: { replace?:
     if (!BIOCOS_HANDLES[p.name.toUpperCase()]) { res.noMatch.push(p.name); return false; }
     return true;
   });
-  // Download a few at a time (quick but gentle on the Biocos website); save one by one.
+  // Look up the product pages a few at a time (quick but gentle on the Biocos website); save one by one.
   for (let i = 0; i < todo.length; i += 4) {
     const batch = todo.slice(i, i + 4);
-    const got = await Promise.allSettled(batch.map(async (p) => bytesFor(await srcFor(BIOCOS_HANDLES[p.name.toUpperCase()]))));
-    for (let k = 0; k < batch.length; k++) {
-      const p = batch[k];
-      const g = got[k];
+    await Promise.allSettled(batch.map((p) => srcFor(BIOCOS_HANDLES[p.name.toUpperCase()])));
+    for (const p of batch) {
       try {
-        if (g.status === 'rejected') throw g.reason;
-        await saveProductImage(db, actor, p.id, g.value);
+        await firstGood(BIOCOS_HANDLES[p.name.toUpperCase()], p.id);
         res.done.push(p.name);
       } catch (e) {
         res.failed.push({ name: p.name, reason: e instanceof Error ? e.message : String(e) });

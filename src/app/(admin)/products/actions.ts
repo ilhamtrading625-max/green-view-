@@ -122,7 +122,7 @@ export async function fetchPicturesFromBiocos(): Promise<void> {
     msg = `Pictures added: ${r.done.length}.`
       + (r.skipped.length ? ` Already had a picture: ${r.skipped.length}.` : '')
       + (r.noMatch.length ? ` Not on the Biocos website (add from your phone): ${r.noMatch.join(', ')}.` : '')
-      + (r.failed.length ? ` Could not fetch: ${r.failed.map((f) => f.name).join(', ')}.` : '');
+      + (r.failed.length ? ` Could not fetch: ${r.failed.map((f) => `${f.name} (${f.reason})`).join(', ')}.` : '');
   } catch (e) {
     if (e instanceof BusinessError) redirect(`/products?error=${encodeURIComponent(e.message)}`);
     throw e;
