@@ -4,6 +4,8 @@ import { pageGuard, dbReady, currentUser, locale } from '@/lib/server/context.ts
 import { CHANNELS, paySupplier, rateOn, supplierFx, supplierOpening, supplierStatement, type Channel } from '@/lib/core/fx.ts';
 import { amt, BusinessError, todayLocal } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
+import { supplierHistory } from '@/lib/core/supplier-import.ts';
+import { uploadStatement } from './import-actions.ts';
 
 export const metadata = { title: 'Biocos account' };
 
@@ -68,10 +70,12 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
   const loc = await locale();
   const db = await dbReady();
   const id = await biocosId();
-  const [acct, st, latest] = await Promise.all([supplierFx(db, id), supplierStatement(db, id), rateOn(db, 'PKR')]);
+  const [acct, st, latest, history] = await Promise.all([supplierFx(db, id), supplierStatement(db, id), rateOn(db, 'PKR'), supplierHistory(db, id)]);
   const owner = user.user_type === 'owner';
   const canPay = owner || perms.has('payments.create');
   const canOpen = (owner || perms.has('accounts.opening_balance')) && st.length === 0;
+  const canUpload = owner || perms.has('imports.upload');
+  const TYPE: Record<string, string> = { invoice: t(loc, 'Invoice'), receipt: t(loc, 'Payment'), credit_note: t(loc, 'Credit note'), credit_adjustment: t(loc, 'Credit adjustment') };
   const unrealised = acct.owedBaseToday === null ? null : acct.owedBaseToday - acct.owedBase;
   const channelLabel: Record<Channel, string> = { hawala: t(loc, 'Hawala'), sarafi: t(loc, 'Sarafi (money changer)'), bank: t(loc, 'Bank'), cash: t(loc, 'Cash') };
 
@@ -154,6 +158,15 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
         </form>
       )}
 
+      {canUpload && (
+        <form action={uploadStatement} className="form card" style={{ marginTop: 16 }} encType="multipart/form-data">
+          <h2 style={{ marginTop: 0 }}>{t(loc, 'Import Biocos statement (history)')}</h2>
+          <p className="muted" style={{ marginTop: -6 }}>{t(loc, 'Upload the statement file (.csv). You will see a full check before anything is saved.')}</p>
+          <label>{t(loc, 'Statement file (.csv)')}<input name="file" type="file" accept=".csv,text/csv" required /></label>
+          <button className="btn secondary" type="submit">{t(loc, 'Check file')}</button>
+        </form>
+      )}
+
       <h2>{t(loc, 'Statement')}</h2>
       <div className="table-wrap">
         <table>
@@ -178,6 +191,35 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
         </table>
       </div>
       <p className="muted" style={{ fontSize: 12 }}>{t(loc, '+ adds to what we owe (bills), − reduces it (payments). Rate is AFN per 1,000 PKR.')}</p>
+
+      {history.length > 0 && (
+        <section>
+          <h2>{t(loc, 'History from Biocos statement')} ({history.length})</h2>
+          <p className="muted" style={{ marginTop: -6 }}>{t(loc, 'As printed by Biocos, in PKR. Tap a row to see the products.')}</p>
+          <div className="list">
+            {history.map((d) => (
+              <details key={d.id} className="hist">
+                <summary>
+                  <span className="hist-date">{d.date}</span>
+                  <span className="hist-main"><b>{TYPE[d.doc_type] ?? d.doc_type}</b> · {d.doc_no}<span className="muted">{d.particulars}</span></span>
+                  <span className="hist-amt money">{d.debit > 0 ? `+${amt(d.debit, false)}` : `−${amt(d.credit, false)}`}<span className="muted">{amt(d.balance, false)}</span></span>
+                </summary>
+                {d.lines.length > 0 && (
+                  <div className="table-wrap" style={{ margin: '8px 0 12px' }}>
+                    <table>
+                      <tbody>
+                        {d.lines.map((l, i) => l.kind === 'note'
+                          ? <tr key={i}><td colSpan={4} className="muted" style={{ fontSize: 12 }}>{l.name}</td></tr>
+                          : <tr key={i}><td>{l.name}</td><td className="num">{l.cartons !== null ? `${l.cartons} ctn` : ''}{l.qty ? <div className="muted" style={{ fontSize: 12 }}>{l.qty} pcs</div> : null}</td><td className="num money">{l.rate ? amt(l.rate, false) : ''}</td><td className="num money">{amt(l.amount, false)}</td></tr>)}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

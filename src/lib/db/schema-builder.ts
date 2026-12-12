@@ -40,7 +40,7 @@ export class Table {
   dateTime(n: string, opt: Opt = {}) { return this.add({ name: n, type: 'datetime', ...opt }); }
   json(n: string) { return this.add({ name: n, type: 'json', nullable: true }); }
   /** Binary data (product pictures), stored in the database so redeploys never lose them. */
-  blob(n: string) { return this.add({ name: n, type: 'blob' }); }
+  blob(n: string, opt: Opt = {}) { return this.add({ name: n, type: 'blob', ...opt }); }
   /** Money: DECIMAL(15,2), default 0 */
   money(n: string) { return this.add({ name: n, type: 'decimal', precision: [15, 2], def: 0 }); }
   /** Quantity: DECIMAL(12,3), default 0 */
@@ -48,6 +48,7 @@ export class Table {
   /** Unit cost with 4 decimals for accurate averages */
   cost(n: string) { return this.add({ name: n, type: 'decimal', precision: [15, 4], def: 0 }); }
   /** Exchange rate (e.g. AFN per 1 PKR) with 8 decimals. */
+  decimal(n: string, p: number, sc: number, opt: Opt = {}) { return this.add({ name: n, type: 'decimal', precision: [p, sc], ...opt }); }
   rate(n: string, opt: Opt = {}) { return this.add({ name: n, type: 'decimal', precision: [18, 8], ...opt }); }
 
   fk(n: string, ref: string, opt: Opt & { onDelete?: string } = {}) {

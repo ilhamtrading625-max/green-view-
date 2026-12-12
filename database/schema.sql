@@ -1,6 +1,6 @@
 -- Green View Trading Ltd – Business Management System
 -- Database structure (tables and indexes)
--- Schema version 3. Import in phpMyAdmin into an EMPTY database.
+-- Schema version 4. Import in phpMyAdmin into an EMPTY database.
 
 SET NAMES utf8mb4;
 
@@ -205,6 +205,7 @@ CREATE TABLE import_files (
   sha256 VARCHAR(64) NOT NULL,
   size_bytes BIGINT NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL,
+  data MEDIUMBLOB NULL,
   FOREIGN KEY (import_batch_id) REFERENCES import_batches(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -619,6 +620,59 @@ CREATE INDEX suppliers_city_id_i0 ON suppliers (city_id);
 CREATE INDEX suppliers_account_id_i1 ON suppliers (account_id);
 
 CREATE INDEX suppliers_created_by_i2 ON suppliers (created_by);
+
+CREATE TABLE supplier_docs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  supplier_id BIGINT UNSIGNED NOT NULL,
+  doc_date DATE NOT NULL,
+  doc_no VARCHAR(60) NOT NULL,
+  doc_type VARCHAR(30) NOT NULL,
+  particulars VARCHAR(500) NULL,
+  cartons DECIMAL(12,2) NULL,
+  qty DECIMAL(12,3) NOT NULL DEFAULT 0,
+  currency VARCHAR(3) NOT NULL DEFAULT 'PKR',
+  debit_fc DECIMAL(15,2) NOT NULL DEFAULT 0,
+  credit_fc DECIMAL(15,2) NOT NULL DEFAULT 0,
+  balance_fc DECIMAL(15,2) NOT NULL DEFAULT 0,
+  source VARCHAR(20) NOT NULL DEFAULT 'live',
+  import_batch_id BIGINT UNSIGNED NULL,
+  created_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NULL,
+  updated_at DATETIME NULL,
+  UNIQUE (supplier_id, doc_no),
+  FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE RESTRICT,
+  FOREIGN KEY (import_batch_id) REFERENCES import_batches(id) ON DELETE SET NULL,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX supplier_docs_supplier_id_i0 ON supplier_docs (supplier_id);
+
+CREATE INDEX supplier_docs_import_batch_id_i1 ON supplier_docs (import_batch_id);
+
+CREATE INDEX supplier_docs_source_i2 ON supplier_docs (source);
+
+CREATE INDEX supplier_docs_created_by_i3 ON supplier_docs (created_by);
+
+CREATE INDEX supplier_docs_supplier_id_doc_date_i4 ON supplier_docs (supplier_id, doc_date);
+
+CREATE TABLE supplier_doc_lines (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  supplier_doc_id BIGINT UNSIGNED NOT NULL,
+  kind VARCHAR(10) NOT NULL DEFAULT 'item',
+  product_id BIGINT UNSIGNED NULL,
+  name VARCHAR(300) NOT NULL,
+  pcs_per_carton INTEGER NULL,
+  cartons DECIMAL(12,2) NULL,
+  qty DECIMAL(12,3) NOT NULL DEFAULT 0,
+  rate_fc DECIMAL(15,4) NOT NULL DEFAULT 0,
+  amount_fc DECIMAL(15,2) NOT NULL DEFAULT 0,
+  FOREIGN KEY (supplier_doc_id) REFERENCES supplier_docs(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX supplier_doc_lines_supplier_doc_id_i0 ON supplier_doc_lines (supplier_doc_id);
+
+CREATE INDEX supplier_doc_lines_product_id_i1 ON supplier_doc_lines (product_id);
 
 CREATE TABLE purchase_orders (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

@@ -2,7 +2,7 @@
 // Single source of truth: `npm run schema` writes database/schema.sql for MySQL.
 import { t, type Table } from './schema-builder.ts';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const tables: Table[] = [
   // ───────── Users, access, logs ─────────
@@ -41,7 +41,8 @@ export const tables: Table[] = [
     .json('column_map').int('total_rows', { def: 0 }).int('ok_rows', { def: 0 }).int('error_rows', { def: 0 })
     .int('duplicate_rows', { def: 0 }).int('skipped_rows', { def: 0 }).dateTime('posted_at', { nullable: true }).audit()),
   t('import_files', (x) => x.id().fk('import_batch_id', 'import_batches', { onDelete: 'CASCADE' }).str('original_name', 255)
-    .str('stored_path', 255).str('sha256', 64).bigint('size_bytes', { def: 0 }).dateTime('created_at').index('sha256')),
+    .str('stored_path', 255).str('sha256', 64).bigint('size_bytes', { def: 0 }).dateTime('created_at')
+    .blob('data', { nullable: true }).index('sha256')),
   t('import_rows', (x) => x.id().fk('import_batch_id', 'import_batches', { onDelete: 'CASCADE' }).str('sheet_name', 120, { nullable: true })
     .int('row_no').json('raw_values').json('mapped_values').str('row_hash', 64, { nullable: true })
     .str('status', 20, { def: 'pending' }).str('posted_type', 60, { nullable: true }).bigint('posted_id', { nullable: true })
@@ -103,6 +104,16 @@ export const tables: Table[] = [
   t('suppliers', (x) => x.id().str('code', 30).str('name', 150).str('phone', 30, { nullable: true })
     .text('address').fk('city_id', 'cities', { nullable: true }).fk('account_id', 'accounts', { nullable: true })
     .bool('is_active', 1).audit().str('currency', 3, { def: 'AFN' }).unique('code')),
+  // History copied from a supplier's own statement (documents as the supplier printed them, in its currency).
+  t('supplier_docs', (x) => x.id().fk('supplier_id', 'suppliers').date('doc_date').str('doc_no', 60)
+    .str('doc_type', 30) // invoice | receipt | credit_note | credit_adjustment
+    .str('particulars', 500, { nullable: true }).decimal('cartons', 12, 2, { nullable: true }).qty('qty')
+    .str('currency', 3, { def: 'PKR' }).money('debit_fc').money('credit_fc').money('balance_fc')
+    .source().audit().unique('supplier_id', 'doc_no').index('supplier_id', 'doc_date')),
+  t('supplier_doc_lines', (x) => x.id().fk('supplier_doc_id', 'supplier_docs', { onDelete: 'CASCADE' })
+    .str('kind', 10, { def: 'item' }) // item | note
+    .fk('product_id', 'products', { nullable: true }).str('name', 300).int('pcs_per_carton', { nullable: true })
+    .decimal('cartons', 12, 2, { nullable: true }).qty('qty').cost('rate_fc').money('amount_fc')),
   t('purchase_orders', (x) => x.id().str('po_no', 30).fk('supplier_id', 'suppliers').date('po_date')
     .str('status', 20, { def: 'draft' }).money('total').text('notes').audit().unique('po_no')),
   t('purchase_order_items', (x) => x.id().fk('purchase_order_id', 'purchase_orders', { onDelete: 'CASCADE' })
