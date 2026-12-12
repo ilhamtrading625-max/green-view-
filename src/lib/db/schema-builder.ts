@@ -47,6 +47,8 @@ export class Table {
   qty(n: string) { return this.add({ name: n, type: 'decimal', precision: [12, 3], def: 0 }); }
   /** Unit cost with 4 decimals for accurate averages */
   cost(n: string) { return this.add({ name: n, type: 'decimal', precision: [15, 4], def: 0 }); }
+  /** Exchange rate (e.g. AFN per 1 PKR) with 8 decimals. */
+  rate(n: string, opt: Opt = {}) { return this.add({ name: n, type: 'decimal', precision: [18, 8], ...opt }); }
 
   fk(n: string, ref: string, opt: Opt & { onDelete?: string } = {}) {
     this.add({ name: n, type: 'fk', nullable: opt.nullable });
@@ -78,6 +80,11 @@ export class Table {
 
   index(...cols: string[]) { this.idx.push(cols); return this; }
   unique(...cols: string[]) { this.uniq.push(cols); return this; }
+
+  /** Plain column definitions (no keys), used to add columns that a newer version introduced. */
+  columnDefs(d: Dialect): Array<{ name: string; sql: string }> {
+    return this.cols.filter((c) => c.type !== 'id').map((c) => ({ name: c.name, sql: colSql(c, d === 'mysql') }));
+  }
 
   toSql(d: Dialect): string[] {
     const my = d === 'mysql';

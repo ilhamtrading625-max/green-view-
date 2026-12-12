@@ -1,9 +1,9 @@
 // Server-only helpers: database, current user, permission guards for pages and actions.
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { ensureSchema, mysqlDb } from '../db/mysql.ts';
+import { ensureColumns, ensureSchema, mysqlDb } from '../db/mysql.ts';
 import type { Db } from '../db/types.ts';
-import { schemaSql } from '../db/schema.ts';
+import { columnDefs, schemaSql } from '../db/schema.ts';
 import { seed } from '../core/seed.ts';
 import { can, permissionsFor, userFromToken, type User } from '../core/auth.ts';
 
@@ -28,6 +28,7 @@ export async function dbReady(): Promise<Db> {
       if (!hasUsers) { g.__gvUpgrade = null; return; }
       const statements = schemaSql('mysql').split(/;\s*\n/).map((s) => s.trim()).filter(Boolean);
       await ensureSchema(d, statements);
+      await ensureColumns(d, columnDefs('mysql'));
       await seed(d);
     })().catch((e) => {
       g.__gvUpgrade = null;
@@ -47,7 +48,7 @@ export async function currentUser(): Promise<User | null> {
 /** For pages: sends to /login if signed out, shows "no access" if the permission is missing. */
 export async function pageGuard(permission?: string): Promise<{ user: User; perms: Set<string> }> {
   const user = await currentUser();
-  if (!user) redirect('/login');
+  if (!user) redirect('/login/staff');
   // Distributor logins never see head-office pages.
   if (user.user_type === 'distributor' && !permission?.startsWith('portal.')) redirect('/portal');
   if (permission && !(await can(db(), user, permission))) redirect('/no-access');

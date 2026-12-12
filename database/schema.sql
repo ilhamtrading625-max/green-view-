@@ -1,6 +1,6 @@
 -- Green View Trading Ltd – Business Management System
 -- Database structure (tables and indexes)
--- Schema version 2. Import in phpMyAdmin into an EMPTY database.
+-- Schema version 3. Import in phpMyAdmin into an EMPTY database.
 
 SET NAMES utf8mb4;
 
@@ -607,6 +607,7 @@ CREATE TABLE suppliers (
   created_by BIGINT UNSIGNED NULL,
   created_at DATETIME NULL,
   updated_at DATETIME NULL,
+  currency VARCHAR(3) NOT NULL DEFAULT 'AFN',
   UNIQUE (code),
   FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE SET NULL,
   FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL,
@@ -1264,6 +1265,10 @@ CREATE TABLE journal_lines (
   party_type VARCHAR(20) NULL,
   party_id BIGINT NULL,
   description VARCHAR(255) NULL,
+  fc_currency VARCHAR(3) NULL,
+  fc_debit DECIMAL(15,2) NOT NULL DEFAULT 0,
+  fc_credit DECIMAL(15,2) NOT NULL DEFAULT 0,
+  fx_rate DECIMAL(18,8) NULL,
   FOREIGN KEY (journal_entry_id) REFERENCES journal_entries(id) ON DELETE CASCADE,
   FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1309,6 +1314,11 @@ CREATE TABLE payments (
   created_by BIGINT UNSIGNED NULL,
   created_at DATETIME NULL,
   updated_at DATETIME NULL,
+  currency VARCHAR(3) NOT NULL DEFAULT 'AFN',
+  amount_fc DECIMAL(15,2) NOT NULL DEFAULT 0,
+  fx_rate DECIMAL(18,8) NULL,
+  channel VARCHAR(20) NULL,
+  fee DECIMAL(15,2) NOT NULL DEFAULT 0,
   UNIQUE (voucher_no),
   FOREIGN KEY (bank_account_id) REFERENCES bank_accounts(id) ON DELETE SET NULL,
   FOREIGN KEY (journal_entry_id) REFERENCES journal_entries(id) ON DELETE SET NULL,
@@ -1327,6 +1337,23 @@ CREATE INDEX payments_source_i3 ON payments (source);
 CREATE INDEX payments_created_by_i4 ON payments (created_by);
 
 CREATE INDEX payments_party_type_party_id_i5 ON payments (party_type, party_id);
+
+CREATE TABLE exchange_rates (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  rate_date DATE NOT NULL,
+  from_currency VARCHAR(3) NOT NULL,
+  to_currency VARCHAR(3) NOT NULL,
+  rate DECIMAL(18,8) NOT NULL,
+  source VARCHAR(60) NULL,
+  note VARCHAR(255) NULL,
+  created_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NULL,
+  updated_at DATETIME NULL,
+  UNIQUE (rate_date, from_currency, to_currency),
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX exchange_rates_created_by_i0 ON exchange_rates (created_by);
 
 CREATE TABLE payment_allocations (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

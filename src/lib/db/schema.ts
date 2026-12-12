@@ -2,7 +2,7 @@
 // Single source of truth: `npm run schema` writes database/schema.sql for MySQL.
 import { t, type Table } from './schema-builder.ts';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const tables: Table[] = [
   // ───────── Users, access, logs ─────────
@@ -102,7 +102,7 @@ export const tables: Table[] = [
   // ───────── Suppliers & purchasing ─────────
   t('suppliers', (x) => x.id().str('code', 30).str('name', 150).str('phone', 30, { nullable: true })
     .text('address').fk('city_id', 'cities', { nullable: true }).fk('account_id', 'accounts', { nullable: true })
-    .bool('is_active', 1).audit().unique('code')),
+    .bool('is_active', 1).audit().str('currency', 3, { def: 'AFN' }).unique('code')),
   t('purchase_orders', (x) => x.id().str('po_no', 30).fk('supplier_id', 'suppliers').date('po_date')
     .str('status', 20, { def: 'draft' }).money('total').text('notes').audit().unique('po_no')),
   t('purchase_order_items', (x) => x.id().fk('purchase_order_id', 'purchase_orders', { onDelete: 'CASCADE' })
@@ -197,6 +197,7 @@ export const tables: Table[] = [
     .fk('account_id', 'accounts').money('debit').money('credit')
     .str('party_type', 20, { nullable: true }) // customer | distributor | supplier
     .bigint('party_id', { nullable: true }).str('description', 255, { nullable: true })
+    .str('fc_currency', 3, { nullable: true }).money('fc_debit').money('fc_credit').rate('fx_rate', { nullable: true })
     .index('account_id').index('party_type', 'party_id')),
   t('bank_accounts', (x) => x.id().str('name', 120).str('bank_name', 120, { nullable: true })
     .str('account_number', 60, { nullable: true }).fk('account_id', 'accounts').bool('is_active', 1).timestamps()),
@@ -206,7 +207,13 @@ export const tables: Table[] = [
     .money('amount').str('method', 20) // cash | bank | online | cheque
     .fk('bank_account_id', 'bank_accounts', { nullable: true }).str('reference', 100, { nullable: true })
     .str('status', 20, { def: 'posted' }).fk('journal_entry_id', 'journal_entries', { nullable: true })
-    .text('notes').source().audit().unique('voucher_no').index('party_type', 'party_id')),
+    .text('notes').source().audit()
+    .str('currency', 3, { def: 'AFN' }).money('amount_fc').rate('fx_rate', { nullable: true })
+    .str('channel', 20, { nullable: true }).money('fee')
+    .unique('voucher_no').index('party_type', 'party_id')),
+  t('exchange_rates', (x) => x.id().date('rate_date').str('from_currency', 3).str('to_currency', 3)
+    .rate('rate').str('source', 60, { nullable: true }).str('note', 255, { nullable: true }).audit()
+    .unique('rate_date', 'from_currency', 'to_currency')),
   t('payment_allocations', (x) => x.id().fk('payment_id', 'payments', { onDelete: 'CASCADE' })
     .str('document_type', 40).bigint('document_id').money('amount')),
   t('opening_balances', (x) => x.id().date('as_of_date').fk('account_id', 'accounts')
@@ -232,6 +239,11 @@ export const tables: Table[] = [
   t('backups_log', (x) => x.id().str('file_name', 255).bigint('size_bytes', { def: 0 }).str('kind', 20)
     .str('status', 20).text('message').audit()),
 ];
+
+/** Every column of every table, for adding columns a newer version introduced to an existing database. */
+export function columnDefs(dialect: 'mysql' | 'sqlite'): Array<{ table: string; name: string; sql: string }> {
+  return tables.flatMap((tb) => tb.columnDefs(dialect).map((c) => ({ table: tb.name, ...c })));
+}
 
 export function schemaSql(dialect: 'mysql' | 'sqlite'): string {
   const parts = tables.flatMap((tb) => tb.toSql(dialect));

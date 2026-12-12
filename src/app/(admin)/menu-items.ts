@@ -4,6 +4,8 @@ export const MENU: Array<[string, string, string, boolean, string]> = [
   ['Dashboard', '/dashboard', 'dashboard.view', true, 'home'],
   ['Products', '/products', 'products.view', true, 'tag'],
   ['Inventory', '/inventory', 'inventory.view', false, 'box'],
+  ['Biocos account', '/biocos', 'suppliers.view', true, 'factory'],
+  ['Exchange rates', '/rates', 'fx.view', true, 'swap'],
   ['Purchases', '/purchases', 'purchases.view', false, 'truck'],
   ['Sales', '/sales', 'sales.view', false, 'bag'],
   ['Customers', '/customers', 'customers.view', false, 'people'],

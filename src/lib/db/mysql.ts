@@ -91,3 +91,19 @@ async function createMissing(db: Db, statements: string[]): Promise<number> {
   }
   return created;
 }
+
+/** Adds columns that a newer version introduced to tables that already exist (MySQL). */
+export async function ensureColumns(db: Db, defs: Array<{ table: string; name: string; sql: string }>): Promise<number> {
+  const rows = await db.all<{ t: string; c: string }>(
+    'SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()');
+  const have = new Set(rows.map((r) => `${r.t.toLowerCase()}.${r.c.toLowerCase()}`));
+  const tablesPresent = new Set(rows.map((r) => r.t.toLowerCase()));
+  let added = 0;
+  for (const d of defs) {
+    if (!tablesPresent.has(d.table) || have.has(`${d.table}.${d.name}`)) continue;
+    if (!/^[a-z_][a-z0-9_]*$/.test(d.table)) continue;
+    await db.run(`ALTER TABLE ${d.table} ADD COLUMN ${d.sql}`);
+    added++;
+  }
+  return added;
+}

@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'First-time setup' };
 
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (await hasAnyUser()) redirect('/login');
+  if (await hasAnyUser()) redirect('/login/staff');
   const { error } = await searchParams;
   return (
     <main className="auth">

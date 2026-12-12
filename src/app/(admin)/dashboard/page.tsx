@@ -1,5 +1,6 @@
 import { pageGuard, db, locale } from '@/lib/server/context.ts';
 import { attention, dashboardFigures, salesTrend } from '@/lib/core/dashboard.ts';
+import { supplierFx } from '@/lib/core/fx.ts';
 import { amt } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
 
@@ -25,6 +26,8 @@ export default async function Dashboard() {
   const loc = await locale();
   const d = db();
   const [f, week, alerts] = await Promise.all([dashboardFigures(d), salesTrend(d, 7), attention(d)]);
+  const bio = await d.one<{ id: number }>("SELECT id FROM suppliers WHERE code = 'BIOCOS'");
+  const biocos = bio ? await supplierFx(d, bio.id) : null;
   const owner = user.user_type === 'owner';
   const seeMoney = owner || perms.has('accounts.view');
   const seeProfit = owner || perms.has('reports.profit');
@@ -75,7 +78,10 @@ export default async function Dashboard() {
         {seeMoney && tile(I.cash, '', t(loc, 'Cash and bank'), amt(f.cashBank))}
         {seeMoney && tile(I.people, 'amber', t(loc, 'Distributor accounts'), amt(Math.abs(f.distributorNet)),
           f.distributorNet < 0 ? t(loc, 'advance held') : f.distributorNet > 0 ? t(loc, 'owed to us') : undefined)}
-        {seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(f.supplierPayable))}
+        {seeMoney && biocos && biocos.currency !== 'AFN'
+          ? tile(I.factory, 'red', t(loc, 'Payable to Biocos'), `PKR ${amt(biocos.owedFc, false).replace(/\.00$/, '')}`,
+              biocos.owedBaseToday !== null ? `≈ ${amt(biocos.owedBaseToday).replace(/\.00$/, '')} ${t(loc, "at today's rate")}` : t(loc, 'Enter a PKR rate to see AFN'))
+          : seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(f.supplierPayable))}
         {seeMoney && tile(I.user, '', t(loc, 'Customers owe'), amt(f.customerReceivable))}
         {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), amt(f.grossProfitMonth), t(loc, 'this month'))}
         {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), amt(f.expensesMonth))}

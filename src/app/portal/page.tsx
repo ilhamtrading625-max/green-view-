@@ -8,7 +8,7 @@ export const metadata = { title: 'Distributor portal' };
 // Distributor portal home. Full portal (stock, orders, sales, statements) arrives in Phase 8.
 export default async function Portal() {
   const user = await currentUser();
-  if (!user) redirect('/login');
+  if (!user) redirect('/login/staff');
   if (user.user_type !== 'distributor') redirect('/dashboard');
   const dist = await db().one<{ name: string; business_name: string | null }>('SELECT name, business_name FROM distributors WHERE id = ?', [user.distributor_id]);
   return (

@@ -26,6 +26,7 @@ export const PERMISSIONS: PermDef[] = [
   ...std('accounts', 'Accounting', ['view', 'journal', 'reverse', 'opening_balance', 'export'], ['journal', 'reverse', 'opening_balance']),
   ...std('expenses', 'Expenses', ['view', 'create', 'reverse', 'export'], ['reverse']),
   ...std('reports', 'Reports', ['view', 'profit', 'export', 'print'], ['profit']),
+  ...std('fx', 'Exchange rates', ['view', 'set'], ['set']),
   ...std('imports', 'Excel import', ['view', 'upload', 'post'], ['post']),
   ...std('website', 'Website', ['manage', 'inquiries']),
   ...std('users', 'Users', ['view', 'manage'], ['manage']),
@@ -91,6 +92,7 @@ export const CHART_OF_ACCOUNTS: AccountDef[] = [
   { code: '4310', name: 'Discounts Allowed', type: 'income', parent: '4000' },
   { code: '4400', name: 'Delivery Charges Collected', type: 'income', parent: '4000' },
   { code: '4900', name: 'Other Income', type: 'income', parent: '4000' },
+  { code: '4950', name: 'Exchange Rate Gain / Loss', type: 'income', parent: '4000' },
   { code: '5000', name: 'Cost of Sales', type: 'expense', group: true },
   { code: '5100', name: 'Cost of Goods Sold', type: 'expense', parent: '5000' },
   { code: '5200', name: 'Stock Loss - Damaged / Expired', type: 'expense', parent: '5000' },
@@ -104,6 +106,7 @@ export const CHART_OF_ACCOUNTS: AccountDef[] = [
   { code: '6150', name: 'Packaging', type: 'expense', parent: '6000' },
   { code: '6160', name: 'Electricity & Utilities', type: 'expense', parent: '6000' },
   { code: '6170', name: 'Marketing', type: 'expense', parent: '6000' },
+  { code: '6180', name: 'Money Transfer Charges (Hawala / Sarafi / Bank)', type: 'expense', parent: '6000' },
   { code: '6190', name: 'Miscellaneous Expenses', type: 'expense', parent: '6000' },
 ];
 
@@ -112,7 +115,7 @@ export const ACC = {
   cash: '1100', bank: '1110', customerAR: '1200', distributorAR: '1210', inventory: '1300',
   supplierAP: '2100', customerAdvance: '2200', capital: '3100', openingEquity: '3900',
   salesRetail: '4100', salesDistributor: '4200', salesReturns: '4300', discounts: '4310', deliveryIncome: '4400',
-  cogs: '5100', stockLoss: '5200', countDiff: '5300',
+  cogs: '5100', stockLoss: '5200', countDiff: '5300', fxGainLoss: '4950', transferFees: '6180',
 } as const;
 
 export const EXPENSE_CATEGORIES: Array<[string, string, string]> = [
@@ -124,6 +127,7 @@ export const EXPENSE_CATEGORIES: Array<[string, string, string]> = [
   ['Packaging', 'بسته‌بندی', '6150'],
   ['Electricity & Utilities', 'برق و خدمات', '6160'],
   ['Marketing', 'بازاریابی', '6170'],
+  ['Money Transfer Charges', 'مصارف حواله و صرافی', '6180'],
   ['Miscellaneous', 'متفرقه', '6190'],
 ];
 

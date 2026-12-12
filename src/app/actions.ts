@@ -13,7 +13,7 @@ export async function signIn(form: FormData): Promise<void> {
   const loginId = String(form.get('login') ?? '');
   const password = String(form.get('password') ?? '');
   const r = await login(db(), loginId, password, await clientIp(), await userAgent());
-  if (!r.ok) redirect(`/login?error=${encodeURIComponent(r.error)}`);
+  if (!r.ok) redirect(`/login/staff?error=${encodeURIComponent(r.error)}`);
   await setSessionCookie(r.token);
   redirect(r.user.user_type === 'distributor' ? '/portal' : '/dashboard');
 }
@@ -23,13 +23,14 @@ export async function signOut(): Promise<void> {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (token) await logout(db(), token);
   jar.delete(SESSION_COOKIE);
-  redirect('/login');
+  redirect('/login/staff');
 }
 
 export async function setLanguage(form: FormData): Promise<void> {
   const loc = form.get('locale') === 'fa' ? 'fa' : 'en';
   (await cookies()).set('gv_locale', loc, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
-  redirect(String(form.get('back') ?? '/dashboard').startsWith('/') ? String(form.get('back') ?? '/dashboard') : '/dashboard');
+  const back = String(form.get('back') ?? '/dashboard');
+  redirect(back.startsWith('/') && !back.startsWith('//') && !back.includes('\\') ? back : '/dashboard');
 }
 
 export async function hasAnyUser(): Promise<boolean> {
@@ -45,7 +46,7 @@ export async function hasAnyUser(): Promise<boolean> {
 export async function runSetup(form: FormData): Promise<void> {
   const key = String(form.get('setup_key') ?? '');
   if (!process.env.SETUP_KEY || key !== process.env.SETUP_KEY) redirect('/setup?error=' + encodeURIComponent('Setup key does not match the SETUP_KEY environment variable.'));
-  if (await hasAnyUser()) redirect('/login');
+  if (await hasAnyUser()) redirect('/login/staff');
   const password = String(form.get('password') ?? '');
   if (password !== String(form.get('password2') ?? '')) redirect('/setup?error=' + encodeURIComponent('Passwords do not match.'));
   let token = '';

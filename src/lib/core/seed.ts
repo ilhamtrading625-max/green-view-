@@ -100,8 +100,11 @@ export async function seed(db: Db): Promise<void> {
 
     if (!(await tx.one("SELECT id FROM suppliers WHERE code = 'BIOCOS'"))) {
       const ap = await tx.one<{ id: number }>("SELECT id FROM accounts WHERE code = '2100'");
-      await insert(tx, 'suppliers', { code: 'BIOCOS', name: 'Biocos Cosmetics (Company)', account_id: ap!.id, is_active: 1, created_at: now, updated_at: now });
+      await insert(tx, 'suppliers', { code: 'BIOCOS', name: 'Biocos Cosmetics (Company)', account_id: ap!.id, is_active: 1, currency: 'PKR', created_at: now, updated_at: now });
     }
+    // Biocos bills and is paid in Pakistani rupees; switch it while its account has no entries yet.
+    await tx.run(`UPDATE suppliers SET currency = 'PKR' WHERE code = 'BIOCOS' AND currency = 'AFN'
+      AND NOT EXISTS (SELECT 1 FROM journal_lines l WHERE l.party_type = 'supplier' AND l.party_id = suppliers.id)`);
 
     // Default fiscal year 1 July – 30 June (kept from the first setup; can be changed by the owner later).
     const y = Number(now.slice(0, 4));

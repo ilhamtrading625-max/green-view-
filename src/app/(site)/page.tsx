@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { dbReady } from '@/lib/server/context.ts';
+import { dbReady, locale } from '@/lib/server/context.ts';
+import { t } from '@/lib/i18n.ts';
 import { publicProducts } from '@/lib/core/products.ts';
 import { company, waLink } from './site-data.ts';
 import { ProductCard } from './product-card.tsx';
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const c = await company();
+  const loc = await locale();
   const products = await publicProducts(await dbReady(), { limit: 8 });
   const wa = waLink(c.whatsapp, 'Assalam-o-Alaikum, I would like to order Biocos products.');
   return (
@@ -19,41 +21,41 @@ export default async function Home() {
       <section className="s-hero">
         <div className="s-hero-in">
           <img src="/logo.png" alt="Green View Trading Ltd" width={120} height={120} className="s-hero-logo" />
-          <h1>{c.tagline}</h1>
-          <p>Genuine Biocos cosmetics for shops, retailers and distributors across Afghanistan, supplied by {c.name}.</p>
+          <h1>{t(loc, c.tagline)}</h1>
+          <p>{t(loc, 'Genuine Biocos cosmetics for shops, retailers and distributors across Afghanistan.')}</p>
           <div className="s-hero-cta">
-            <Link href="/catalogue" className="s-btn">View products</Link>
-            {wa ? <a href={wa} className="s-btn light" target="_blank" rel="noopener">Order on WhatsApp</a>
-              : <Link href="/contact" className="s-btn light">Contact us</Link>}
+            <Link href="/catalogue" className="s-btn">{t(loc, 'View products')}</Link>
+            {wa ? <a href={wa} className="s-btn light" target="_blank" rel="noopener">{t(loc, 'Order on WhatsApp')}</a>
+              : <Link href="/contact" className="s-btn light">{t(loc, 'Contact us')}</Link>}
           </div>
         </div>
       </section>
 
       <section className="s-sec">
         <div className="s-sec-head">
-          <h2>Our products</h2>
-          <Link href="/catalogue">See all →</Link>
+          <h2>{t(loc, 'Our products')}</h2>
+          <Link href="/catalogue">{t(loc, 'See all')} →</Link>
         </div>
         {products.length === 0
-          ? <p className="s-empty">Our product catalogue is being prepared. Please contact us for the current product list.</p>
-          : <div className="pgrid">{products.map((p) => <ProductCard key={p.slug} p={p} />)}</div>}
+          ? <p className="s-empty">{t(loc, 'Our product catalogue is being prepared. Please contact us for the current product list.')}</p>
+          : <div className="pgrid">{products.map((p) => <ProductCard key={p.slug} p={p} loc={loc} />)}</div>}
       </section>
 
       <section className="s-sec">
         <div className="s-points">
-          <div><b>Authorised distributor</b><p>We buy directly from Biocos and supply genuine stock.</p></div>
-          <div><b>Fresh stock</b><p>Every batch is recorded with its expiry date, and the earliest-expiring stock is sent out first.</p></div>
-          <div><b>Across Afghanistan</b><p>We supply through our provincial distributors and directly to retailers.</p></div>
+          <div><b>{t(loc, 'Authorised distributor')}</b><p>{t(loc, 'We buy directly from Biocos and supply genuine stock.')}</p></div>
+          <div><b>{t(loc, 'Fresh stock')}</b><p>{t(loc, 'Every batch is recorded with its expiry date, and the earliest-expiring stock is sent out first.')}</p></div>
+          <div><b>{t(loc, 'Across Afghanistan')}</b><p>{t(loc, 'We supply through our provincial distributors and directly to retailers.')}</p></div>
         </div>
       </section>
 
       <section className="s-sec">
         <div className="s-cta">
           <div>
-            <h2>Want to sell Biocos in your area?</h2>
-            <p>Shops and distributors can contact us for prices and supply.</p>
+            <h2>{t(loc, 'Want to sell Biocos in your area?')}</h2>
+            <p>{t(loc, 'Shops and distributors can contact us for prices and supply.')}</p>
           </div>
-          <Link href="/contact" className="s-btn">Send an inquiry</Link>
+          <Link href="/contact" className="s-btn">{t(loc, 'Send an inquiry')}</Link>
         </div>
       </section>
     </>

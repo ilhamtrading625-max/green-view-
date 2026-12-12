@@ -64,6 +64,6 @@ export async function resetPassword(form: FormData): Promise<void> {
   } catch (e) {
     fail(`/users/${id}`, e);
   }
-  if (actor!.id === id) redirect('/login');
+  if (actor!.id === id) redirect('/login/staff');
   redirect(`/users/${id}?ok=${encodeURIComponent('Password changed. The user has been signed out everywhere.')}`);
 }

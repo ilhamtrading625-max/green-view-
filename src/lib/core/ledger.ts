@@ -14,6 +14,11 @@ export interface JournalLine {
   partyType?: PartyType | null;
   partyId?: number | null;
   description?: string;
+  /** Foreign-currency side of this line (e.g. the PKR amount on the Biocos account). */
+  fcCurrency?: string | null;
+  fcDebit?: number;
+  fcCredit?: number;
+  fxRate?: number | null;
 }
 
 export interface JournalInput {
@@ -71,6 +76,8 @@ export async function postJournal(db: Db, input: JournalInput): Promise<number> 
       await insert(tx, 'journal_lines', {
         journal_entry_id: id, account_id, debit: fromPaisa(toPaisa(l.debit)), credit: fromPaisa(toPaisa(l.credit)),
         party_type: l.partyType ?? null, party_id: l.partyId ?? null, description: l.description?.slice(0, 255) ?? null,
+        fc_currency: l.fcCurrency ?? null, fc_debit: fromPaisa(toPaisa(l.fcDebit)), fc_credit: fromPaisa(toPaisa(l.fcCredit)),
+        fx_rate: l.fxRate ?? null,
       });
     }
     return id;
@@ -86,11 +93,12 @@ export async function reverseJournal(db: Db, entryId: number, reason: string, us
     if (!e) throw new BusinessError('not_found', 'Journal entry not found.');
     if (e.status !== 'posted') throw new BusinessError('already_reversed', `Entry ${e.entry_no} is already reversed.`);
     if (e.source_type === 'reversal') throw new BusinessError('is_reversal', 'A reversal entry cannot itself be reversed; post a new entry instead.');
-    const lines = await tx.all<{ code: string; debit: string; credit: string; party_type: PartyType | null; party_id: number | null; description: string | null }>(
-      'SELECT a.code, l.debit, l.credit, l.party_type, l.party_id, l.description FROM journal_lines l JOIN accounts a ON a.id = l.account_id WHERE l.journal_entry_id = ?', [entryId]);
+    const lines = await tx.all<{ code: string; debit: string; credit: string; party_type: PartyType | null; party_id: number | null; description: string | null; fc_currency: string | null; fc_debit: string; fc_credit: string; fx_rate: string | null }>(
+      'SELECT a.code, l.debit, l.credit, l.party_type, l.party_id, l.description, l.fc_currency, l.fc_debit, l.fc_credit, l.fx_rate FROM journal_lines l JOIN accounts a ON a.id = l.account_id WHERE l.journal_entry_id = ?', [entryId]);
     const revId = await postJournal(tx, {
       date: date ?? String(e.entry_date).slice(0, 10), memo: `Reversal of ${e.entry_no}: ${reason}`, sourceType: 'reversal', sourceId: e.id,
-      userId, lines: lines.map((l) => ({ account: l.code, debit: Number(l.credit), credit: Number(l.debit), partyType: l.party_type, partyId: l.party_id, description: l.description ?? undefined })),
+      userId, lines: lines.map((l) => ({ account: l.code, debit: Number(l.credit), credit: Number(l.debit), partyType: l.party_type, partyId: l.party_id, description: l.description ?? undefined,
+        fcCurrency: l.fc_currency, fcDebit: Number(l.fc_credit), fcCredit: Number(l.fc_debit), fxRate: l.fx_rate === null ? null : Number(l.fx_rate) })),
     });
     await update(tx, 'journal_entries', { reverses_id: e.id, reason: reason.slice(0, 255) }, 'id = ?', [revId]);
     await update(tx, 'journal_entries', { status: 'reversed', reversed_by_id: revId, updated_at: nowLocal() }, 'id = ?', [e.id]);
