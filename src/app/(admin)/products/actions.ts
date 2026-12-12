@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createCategory, createProduct, saveProductImage, setProductStatus, updateProduct, type ProductInput } from '@/lib/core/products.ts';
 import { BusinessError } from '@/lib/core/util.ts';
+import { fetchBiocosPictures } from '@/lib/core/biocos-pictures.ts';
 import { currentUser, dbReady } from '@/lib/server/context.ts';
 
 function fail(path: string, e: unknown): never {
@@ -109,4 +110,24 @@ export async function uploadPicture(form: FormData): Promise<{ ok: boolean; erro
     if (e instanceof BusinessError) return { ok: false, error: e.message };
     throw e;
   }
+}
+
+/** One tap: bring product pictures from the official Biocos website (only products without a picture). */
+export async function fetchPicturesFromBiocos(): Promise<void> {
+  const user = await currentUser();
+  let msg = '';
+  try {
+    if (!user) throw new BusinessError('unauthenticated', 'Please sign in.');
+    const r = await fetchBiocosPictures(await dbReady(), user);
+    msg = `Pictures added: ${r.done.length}.`
+      + (r.skipped.length ? ` Already had a picture: ${r.skipped.length}.` : '')
+      + (r.noMatch.length ? ` Not on the Biocos website (add from your phone): ${r.noMatch.join(', ')}.` : '')
+      + (r.failed.length ? ` Could not fetch: ${r.failed.map((f) => f.name).join(', ')}.` : '');
+  } catch (e) {
+    if (e instanceof BusinessError) redirect(`/products?error=${encodeURIComponent(e.message)}`);
+    throw e;
+  }
+  revalidatePath('/products');
+  revalidatePath('/');
+  redirect(`/products?ok=${encodeURIComponent(msg)}`);
 }

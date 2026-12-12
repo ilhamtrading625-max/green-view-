@@ -3,7 +3,8 @@ import { pageGuard, dbReady, locale } from '@/lib/server/context.ts';
 import { listCategories, listProducts } from '@/lib/core/products.ts';
 import { amt } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
-import { addCategory } from './actions.ts';
+import { addCategory, fetchPicturesFromBiocos } from './actions.ts';
+import { FetchPicturesButton } from './fetch-pictures-button.tsx';
 
 export const metadata = { title: 'Products' };
 
@@ -14,10 +15,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const db = await dbReady();
   const owner = user.user_type === 'owner';
   const canCreate = owner || perms.has('products.create');
+  const canEdit = owner || perms.has('products.edit');
   const [rows, cats] = await Promise.all([
     listProducts(db, user, { q: sp.q, categoryId: Number(sp.cat) || undefined, status: sp.status ?? 'active' }),
     listCategories(db),
   ]);
+  const missingPics = rows.filter((r) => !r.image_id).length;
   const seeCost = rows.some((r) => r.purchase_price !== null) || owner || perms.has('products.view_cost');
 
   return (
@@ -30,6 +33,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </span>
       </div>
       {sp.error && <div className="alert error">{sp.error}</div>}
+      {canEdit && missingPics > 0 && (
+        <form action={fetchPicturesFromBiocos} className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '12px 14px' }}>
+          <span style={{ flex: 1, minWidth: 180, fontSize: 14 }}>📷 {missingPics} {t(loc, 'products have no picture. Bring them from the official Biocos website.')}</span>
+          <FetchPicturesButton label={t(loc, 'Fetch Biocos pictures')} busy={t(loc, 'Fetching pictures… (about a minute)')} />
+        </form>
+      )}
       {sp.ok && <div className="alert ok">{sp.ok}</div>}
 
       <form method="get" className="filters">

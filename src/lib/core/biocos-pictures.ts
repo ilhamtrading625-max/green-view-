@@ -1,0 +1,132 @@
+// Product pictures from the official Biocos website (biocospk.com, a Shopify store), used with Biocos' permission.
+// The server looks up each product's page JSON, takes its main picture and saves it like an uploaded one.
+import type { Db } from '../db/types.ts';
+import { requirePermission, type User } from './auth.ts';
+import { saveProductImage } from './products.ts';
+
+export const BIOCOS_SITE = 'https://www.biocospk.com';
+
+/** Our product name → product handle on biocospk.com (checked by hand). Names not listed have no match there. */
+export const BIOCOS_HANDLES: Record<string, string> = {
+  'ALOEVERA GEL': 'aloe-vera-gel',
+  'ANTI ACNE CREAM': 'anti-acne-cream',
+  'ANTI MARKS CREAM': 'anti-mark-cream',
+  'ARBUTIN 3% CREAM 50G': 'arbutin-3-beauty-cream',
+  'BIO GOLD BEAUTY CREAM 4IN1': 'biogold-beauty-cream',
+  'BIO GOLD BEAUTY CREAM AFRICA': 'biogold-beauty-cream-africa-24k-gold-flakes-for-radiance-fine-line-wrinkle-reduction-illuminating-youthful-glow-with-herbal-extracts-sunscreen-kojic-acid-16gm',
+  'BIOCOS BEAUTY CREAM 5IN1': '5-in-1-beauty-cream-anti-aging-brightening-and-deep-hydrating-formula-enriched-with-arbutin-vitamin-e-b5-kojic-acid-glutathione-serum-and-beauty-soap-26gm',
+  'BIOCOS BELLE VISAGE VITAMIN C CREAM': 'vitamin-c-cream-serum',
+  'BIOCOS FORMULA PACK 3IN1': 'beauty-cream-3-in-1-pack-brightening-hydrating-nourishing-face-cream-with-arbutin-vitamin-e-kojic-acid-licorice-extract-perfect-for-glowing-skin-16gm',
+  'BIOCOS PLUMP UP CREAM': 'plump-up-cream-skin-plumping-with-hyaluronic-acid-shea-butter-restores-elasticity-moisturizes-reduces-fine-lines-wrinkles-for-youthful-firm-skin-44g',
+  'BIOCOS STRETCH MARK CREAM': 'strech-marks-cream',
+  'BIOCOS WHITENING SERUM 5ML': 'serum-whitening',
+  'BODY LOTION 200ML GREEN': 'aloe-soothing-lotion-500ml',
+  'BODY LOTION 500ML WHITENING': 'whitening-body-lotion-500ml',
+  'BODY WASH 500ML ALOEVERA': 'whitening-body-wash-deep-hydration-soothes-sensitive-skin-with-aloe-vera-tocopherol-for-smooth-nourished-skin-500ml',
+  'BODY WASH 500ML COCOA SHEA': 'whitening-body-wash-deep-moisturization-soft-skin-with-cocoa-butter-shea-butter-nourishes-rough-dry-skin-all-day-freshness-500ml',
+  'BODY WASH 500ML HONEY': 'whitening-body-wash-softens-nourishes-skin-with-honey-almond-extracts-hyaluronic-acid-gentle-cleansing-for-dry-damaged-skin-500ml',
+  'BODY WASH 500ML ROSE': 'whitening-body-wash-nourishes-refreshes-skin-with-rose-extract-glycerin-long-lasting-fragrance-for-glowing-skin-oily-skin-500ml',
+  'DARK SPOTS CORRECTING CREAM 50G': 'dark-spot-correcting-cream',
+  'DR LAILA BEAUTY WHITENING CREAM 5D': 'dr-laila-beauty-pack-5-in1',
+  'FACEWASH MOUSSE ALOEVERA': 'facewash-mousse-aloe-vera',
+  'FACEWASH MOUSSE HYALURONIC ACID': 'facewash-mousse-hyaluronic',
+  'FACEWASH MOUSSE VITAMIN C': 'facewash-mousse-vitamin-c',
+  'GLUTATHIONE ADVANCE RICH FORMULA 40G': 'glutathione-24k-gold',
+  'GLUTATHIONE ADVANCE RICH FORMULA 50G': 'glutathione-24k-gold',
+  'HAIR COLOUR TUBE NO 1': 'hair-color',
+  'HAIR COLOUR TUBE NO 2': 'hair-color',
+  'HAIR COLOUR TUBE NO 3': 'hair-color',
+  'HAIR COLOUR TUBE NO 4': 'hair-color',
+  'HAIR REMOVAL CREAM ALOEVERA': 'hair-removing-cream-aloe-vera',
+  'HAIR REMOVAL CREAM LEMON': 'hair-removing-cream-lemon',
+  'HAIR REMOVAL CREAM ROSE': 'hair-removing-cream-rose',
+  'HAIR THICK OIL C1 150ML': 'hair-thick-ayurvedic-hair-oil',
+  'HAND & FEET SCRUB 50G': 'hand-and-feet-scrub',
+  'HIPPX ENLARGMENT CREAM': 'hippx-enlargement-cream-buttocks-lifting-firming-reduces-sagging-with-shea-butter-hyaluronic-acid-almond-oil-enhances-fullness-smoothness-44gm',
+  'KOJIC ACID CREAM 50G': 'koji-acid-cream',
+  'LARGE BEAUTY SOAP': 'beauty-soap-large',
+  'LIFT UP BREAST ENLARGEMENT CREAM': 'lift-up-brest-enlargement-cream',
+  'MULTI SERUM ALOEVERA': 'aloevera-serum',
+  'MULTI SERUM HYALURONIC ACID': 'hyaluronic-acid-serum',
+  'MULTI SERUM VITAMIN C': 'vitamin-c-serum',
+  'NEEM SOAP': 'neem-soap',
+  'NO TACHE CREAM 50G': 'no-tache-cream',
+  'NOOR JAHAN CREAM': 'noor-jahan-gold-cream-lightens-dark-circles-reduces-wrinkles-freckles-brightens-skin-with-kojic-acid-aloe-vera-avocado-vitamin-a-paraben-free-16gm',
+  'NOOR JAHAN GOLD CREAM': 'noor-jahan-gold-cream-lightens-dark-circles-reduces-wrinkles-freckles-brightens-skin-with-kojic-acid-aloe-vera-avocado-vitamin-a-paraben-free-16gm',
+  'ROSE WATER': 'organic-rose-water',
+  'SMALL BEAUTY SOAP': 'beauty-soap-small',
+  'SMALL FORMULA PACK': 'beauty-formula-pack-small',
+  'UBTAN CREAM': 'ubtan-cream',
+  'URGENT WHITENING FACEWASH': 'urgent-whitening-face-wash',
+  'WHITENING CREAM SENSITIVE AREAS 50G': 'whitening-cream',
+  'WHITENING SERUM PARLOR PACK': 'whitening-serum-parlor-pack',
+};
+
+type Fetcher = (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<{ ok: boolean; status: number; json(): Promise<any>; arrayBuffer(): Promise<ArrayBuffer> }>;
+
+export interface PictureResult { done: string[]; skipped: string[]; noMatch: string[]; failed: Array<{ name: string; reason: string }> }
+
+function pictureUrl(src: string): string {
+  const u = new URL(src.startsWith('//') ? `https:${src}` : src);
+  u.searchParams.set('width', '900');
+  return u.toString();
+}
+
+/** Fetch pictures for products. By default only products without a picture are filled; nothing is ever deleted. */
+export async function fetchBiocosPictures(db: Db, actor: User, opts: { replace?: boolean; fetcher?: Fetcher } = {}): Promise<PictureResult> {
+  await requirePermission(db, actor, 'products.edit');
+  const get: Fetcher = opts.fetcher ?? (globalThis.fetch as unknown as Fetcher);
+  const products = await db.all<{ id: number; name: string; has: number | null }>(
+    `SELECT p.id, p.name, (SELECT MAX(i.id) FROM product_images i WHERE i.product_id = p.id AND i.is_primary = 1) AS has FROM products p WHERE p.status = 'active' ORDER BY p.name`);
+  const res: PictureResult = { done: [], skipped: [], noMatch: [], failed: [] };
+  const srcCache = new Map<string, Promise<string>>();
+  const bytesCache = new Map<string, Promise<Uint8Array>>();
+  const headers = { 'User-Agent': 'GreenViewERP/1.0 (authorised Biocos distributor)' };
+
+  const srcFor = (handle: string) => {
+    if (!srcCache.has(handle)) {
+      srcCache.set(handle, (async () => {
+        const r = await get(`${BIOCOS_SITE}/products/${encodeURIComponent(handle)}.json`, { signal: AbortSignal.timeout(20000), headers });
+        if (!r.ok) throw new Error(`product page ${r.status}`);
+        const j = await r.json();
+        const src = j?.product?.image?.src ?? j?.product?.images?.[0]?.src;
+        if (!src || typeof src !== 'string') throw new Error('no picture on the Biocos page');
+        return pictureUrl(src);
+      })());
+    }
+    return srcCache.get(handle)!;
+  };
+  const bytesFor = (url: string) => {
+    if (!bytesCache.has(url)) {
+      bytesCache.set(url, (async () => {
+        const r = await get(url, { signal: AbortSignal.timeout(30000), headers });
+        if (!r.ok) throw new Error(`picture ${r.status}`);
+        return new Uint8Array(await r.arrayBuffer());
+      })());
+    }
+    return bytesCache.get(url)!;
+  };
+
+  const todo = products.filter((p) => {
+    if (p.has && !opts.replace) { res.skipped.push(p.name); return false; }
+    if (!BIOCOS_HANDLES[p.name.toUpperCase()]) { res.noMatch.push(p.name); return false; }
+    return true;
+  });
+  // Download a few at a time (quick but gentle on the Biocos website); save one by one.
+  for (let i = 0; i < todo.length; i += 4) {
+    const batch = todo.slice(i, i + 4);
+    const got = await Promise.allSettled(batch.map(async (p) => bytesFor(await srcFor(BIOCOS_HANDLES[p.name.toUpperCase()]))));
+    for (let k = 0; k < batch.length; k++) {
+      const p = batch[k];
+      const g = got[k];
+      try {
+        if (g.status === 'rejected') throw g.reason;
+        await saveProductImage(db, actor, p.id, g.value);
+        res.done.push(p.name);
+      } catch (e) {
+        res.failed.push({ name: p.name, reason: e instanceof Error ? e.message : String(e) });
+      }
+    }
+  }
+  return res;
+}

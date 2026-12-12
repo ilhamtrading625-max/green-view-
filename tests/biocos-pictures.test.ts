@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { sqliteWithSchema } from '../src/lib/db/sqlite.ts';
+import { seed } from '../src/lib/core/seed.ts';
+import { createUser, type User } from '../src/lib/core/auth.ts';
+import { createProduct, saveProductImage } from '../src/lib/core/products.ts';
+import { fetchBiocosPictures } from '../src/lib/core/biocos-pictures.ts';
+
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+
+test('fills missing pictures from the Biocos site, skips ones that have a picture, reports misses', async () => {
+  const db = sqliteWithSchema();
+  await seed(db);
+  const uid = await createUser(db, { name: 'O', email: 'o@gv.af', password: 'Owner#2026pass', user_type: 'owner' });
+  const owner = (await db.one<User>('SELECT * FROM users WHERE id = ?', [uid]))!;
+  await createProduct(db, owner, { sku: 'BC-001', name: 'NEEM SOAP' });
+  await createProduct(db, owner, { sku: 'BC-002', name: 'HAIR COLOUR TUBE NO 1' });
+  await createProduct(db, owner, { sku: 'BC-003', name: 'HAIR COLOUR TUBE NO 2' });
+  await createProduct(db, owner, { sku: 'BC-004', name: 'ROSE WATER' });
+  const has = await createProduct(db, owner, { sku: 'BC-005', name: 'UBTAN CREAM' });
+  await saveProductImage(db, owner, has, PNG);
+  await createProduct(db, owner, { sku: 'BC-006', name: 'SOMETHING ELSE' });
+  const calls: string[] = [];
+  const fetcher = async (url: string) => {
+    calls.push(url);
+    if (url.includes('organic-rose-water')) return { ok: false, status: 404, json: async () => ({}), arrayBuffer: async () => new ArrayBuffer(0) };
+    if (url.endsWith('.json')) return { ok: true, status: 200, json: async () => ({ product: { image: { src: `//cdn.shopify.com/x/${url.split('/').pop()}.png?v=1` } } }), arrayBuffer: async () => new ArrayBuffer(0) };
+    return { ok: true, status: 200, json: async () => ({}), arrayBuffer: async () => PNG.slice().buffer };
+  };
+  const r = await fetchBiocosPictures(db, owner, { fetcher });
+  assert.deepEqual(r.done.sort(), ['HAIR COLOUR TUBE NO 1', 'HAIR COLOUR TUBE NO 2', 'NEEM SOAP']);
+  assert.deepEqual(r.skipped, ['UBTAN CREAM']);
+  assert.deepEqual(r.noMatch, ['SOMETHING ELSE']);
+  assert.equal(r.failed.length, 1);
+  assert.equal(r.failed[0].name, 'ROSE WATER');
+  // hair colour shared one page and one picture download
+  assert.equal(calls.filter((u) => u.includes('hair-color')).length, 2);
+  assert.ok(calls.some((u) => u.startsWith('https://cdn.shopify.com/') && u.includes('width=900')));
+  const n = await db.one<{ n: number }>('SELECT COUNT(*) AS n FROM product_images WHERE is_primary = 1');
+  assert.equal(Number(n!.n), 4);
+});
