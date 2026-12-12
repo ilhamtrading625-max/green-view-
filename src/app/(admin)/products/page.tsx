@@ -24,7 +24,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     <>
       <div className="top">
         <h1 style={{ margin: 0 }}>{t(loc, 'Products')} <span className="muted" style={{ fontSize: 15, fontWeight: 600 }}>({rows.length})</span></h1>
-        {canCreate && <Link className="btn" href="/products/new">+ {t(loc, 'Add product')}</Link>}
+        <span style={{ display: 'flex', gap: 8 }}>
+          {canCreate && <Link className="btn secondary" href="/products/opening-stock">{t(loc, 'Opening stock')}</Link>}
+          {canCreate && <Link className="btn" href="/products/new">+ {t(loc, 'Add product')}</Link>}
+        </span>
       </div>
       {sp.error && <div className="alert error">{sp.error}</div>}
       {sp.ok && <div className="alert ok">{sp.ok}</div>}
