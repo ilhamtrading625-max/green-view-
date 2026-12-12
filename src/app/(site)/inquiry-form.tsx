@@ -5,7 +5,7 @@ export function InquiryForm({ back, product, sent, error }: { back: string; prod
     return (
       <div id="inquiry" className="s-form s-sent" role="status">
         <b>Thank you! Your message has been received.</b>
-        <p>We will contact you soon. · شکریہ، ہم جلد آپ سے رابطہ کریں گے۔</p>
+        <p>We will contact you soon. · سپاس، به‌زودی با شما تماس می‌گیریم.</p>
       </div>
     );
   }

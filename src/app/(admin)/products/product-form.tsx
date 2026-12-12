@@ -18,7 +18,7 @@ export function ProductForm({ p, cats, canCost, canPrice, action, loc, submitLab
         <label>{t(loc, 'Product name')} *<input name="name" required maxLength={200} defaultValue={p?.name ?? ''} /></label>
         <label>{t(loc, 'Product code (SKU)')} *<input name="sku" required maxLength={50} defaultValue={p?.sku ?? ''} placeholder="BC-001" style={{ textTransform: 'uppercase' }} /></label>
       </div>
-      <label>{t(loc, 'Urdu name (optional)')}<input name="name_ur" dir="rtl" maxLength={200} defaultValue={p?.name_ur ?? ''} /></label>
+      <label>{t(loc, 'Persian name (optional)')}<input name="name_ur" dir="rtl" maxLength={200} defaultValue={p?.name_ur ?? ''} /></label>
       <div className="grid2">
         <label>{t(loc, 'Category')}
           <select name="category_id" defaultValue={p?.category_id ?? ''}>

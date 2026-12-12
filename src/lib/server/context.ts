@@ -69,7 +69,6 @@ export async function setSessionCookie(token: string): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 12 * 3600 });
 }
 
-export async function locale(): Promise<'en' | 'ur'> {
-  const v = (await cookies()).get('gv_locale')?.value;
-  return v === 'ur' ? 'ur' : 'en';
+export async function locale(): Promise<'en' | 'fa'> {
+  return (await cookies()).get('gv_locale')?.value === 'fa' ? 'fa' : 'en';
 }

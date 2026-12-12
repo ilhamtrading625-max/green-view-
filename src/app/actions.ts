@@ -27,7 +27,7 @@ export async function signOut(): Promise<void> {
 }
 
 export async function setLanguage(form: FormData): Promise<void> {
-  const loc = form.get('locale') === 'ur' ? 'ur' : 'en';
+  const loc = form.get('locale') === 'fa' ? 'fa' : 'en';
   (await cookies()).set('gv_locale', loc, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
   redirect(String(form.get('back') ?? '/dashboard').startsWith('/') ? String(form.get('back') ?? '/dashboard') : '/dashboard');
 }

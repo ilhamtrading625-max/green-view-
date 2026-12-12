@@ -23,15 +23,15 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const loc = (await cookies()).get('gv_locale')?.value === 'ur' ? 'ur' : 'en';
+  const loc = (await cookies()).get('gv_locale')?.value === 'fa' ? 'fa' : 'en';
   return (
-    <html lang={loc} dir={loc === 'ur' ? 'rtl' : 'ltr'}>
+    <html lang={loc} dir={loc === 'en' ? 'ltr' : 'rtl'}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;700;800&display=swap"
         />
       </head>
       <body>

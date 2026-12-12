@@ -16,8 +16,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const langForm = (
     <form action={setLanguage} className="inline">
-      <input type="hidden" name="locale" value={loc === 'ur' ? 'en' : 'ur'} />
-      <button className="icon-btn" type="submit" aria-label={loc === 'ur' ? 'English' : 'اردو'}>{loc === 'ur' ? 'EN' : 'اردو'}</button>
+      <input type="hidden" name="locale" value={loc === 'fa' ? 'en' : 'fa'} />
+      <button className="icon-btn" type="submit" aria-label={loc === 'fa' ? 'English' : 'فارسی'} style={{ width: 'auto', padding: '0 12px' }}>{loc === 'fa' ? 'EN' : 'فارسی'}</button>
     </form>
   );
   const outForm = (

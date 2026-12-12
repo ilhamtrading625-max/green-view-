@@ -3,7 +3,7 @@
 const OFFLINE_HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Green View</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#006d33;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px}
 img{width:96px;height:96px;border-radius:50%;border:4px solid #fff}button{margin-top:16px;padding:12px 22px;border:0;border-radius:14px;font:inherit;font-weight:700;color:#006d33;background:#fff}</style></head>
-<body><div><img src="/logo.png" alt=""><h1>No internet connection</h1><p>انٹرنیٹ سے رابطہ نہیں۔ کنکشن بحال ہونے پر دوبارہ کوشش کریں۔</p>
+<body><div><img src="/logo.png" alt=""><h1>No internet connection</h1><p>اتصال اینترنت برقرار نیست. پس از وصل شدن دوباره تلاش کنید.</p>
 <button onclick="location.reload()">Try again</button></div></body></html>`;
 
 self.addEventListener('install', (event) => {
