@@ -541,3 +541,14 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 .site-foot .site-copy { margin: 0; font-size: 11.5px; opacity: .7; text-align: center; }
 /* Floating WhatsApp button sits above the bottom menu on phones */
 @media (max-width: 899px) { .wa-float { bottom: calc(84px + env(safe-area-inset-bottom)); width: 54px; height: 54px; } }
+
+/* Phones: bigger logo, bigger name pushed to the right; language + login on the row below */
+@media (max-width: 600px) {
+  .site-head { row-gap: 8px; }
+  .site-brand { flex: 1 1 100%; gap: 12px; }
+  .site-brand > img { width: 78px; height: 78px; border-width: 3px; }
+  .site-brand span { margin-inline-start: auto; align-items: flex-end; text-align: end; }
+  .site-brand b { font-size: 27px; letter-spacing: -.3px; }
+  .site-brand small { font-size: 16px; }
+  .site-actions { margin-top: -30px; }
+}
