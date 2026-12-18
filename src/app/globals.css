@@ -542,13 +542,15 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
 /* Floating WhatsApp button sits above the bottom menu on phones */
 @media (max-width: 899px) { .wa-float { bottom: calc(84px + env(safe-area-inset-bottom)); width: 54px; height: 54px; } }
 
-/* Phones: bigger logo, bigger name pushed to the right; language + login on the row below */
+/* Phones: big logo on the left; name with the language + login buttons under it on the right */
 @media (max-width: 600px) {
-  .site-head { row-gap: 8px; }
-  .site-brand { flex: 1 1 100%; gap: 12px; }
-  .site-brand > img { width: 78px; height: 78px; border-width: 3px; }
-  .site-brand span { margin-inline-start: auto; align-items: flex-end; text-align: end; }
-  .site-brand b { font-size: 27px; letter-spacing: -.3px; }
-  .site-brand small { font-size: 16px; }
-  .site-actions { margin-inline-start: auto; }
+  .site-head { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; align-items: center; padding: calc(10px + env(safe-area-inset-top)) 14px 10px 18px; }
+  .site-brand { display: contents; }
+  .site-brand > img { grid-column: 1; grid-row: 1 / span 2; width: 88px; height: 88px; border-width: 3px; }
+  .site-brand span { grid-column: 2; grid-row: 1; align-self: end; align-items: center; text-align: center; color: #fff; }
+  .site-brand b { font-size: 26px; letter-spacing: -.3px; line-height: 1.05; }
+  .site-brand small { font-size: 15px; line-height: 1.2; }
+  .site-actions { grid-column: 2; grid-row: 2; align-self: start; justify-content: center; margin: 0; gap: 6px; }
+  .site-actions .site-lang, .site-actions .site-login { height: 30px; font-size: 12px; padding: 0 10px; border-radius: 8px; }
+  .site-actions .site-lang svg { width: 14px; height: 14px; }
 }
