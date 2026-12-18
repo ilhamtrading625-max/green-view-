@@ -550,5 +550,5 @@ input[readonly] { background: #f3f6f4; color: var(--muted); }
   .site-brand span { margin-inline-start: auto; align-items: flex-end; text-align: end; }
   .site-brand b { font-size: 27px; letter-spacing: -.3px; }
   .site-brand small { font-size: 16px; }
-  .site-actions { margin-top: -30px; }
+  .site-actions { margin-inline-start: auto; }
 }
