@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageGuard, dbReady, locale } from '@/lib/server/context.ts';
-import { accountLines, distributorBalances, expenseCodes, expensesByAccount, profitByMonth, stockByProduct } from '@/lib/core/dashboard.ts';
+import { accountLines, distributorBalances, expenseCodes, expensesByAccount, profitByMonth, stockByProduct, stockLevel } from '@/lib/core/dashboard.ts';
 import { ACC } from '@/lib/core/catalog.ts';
 import { amt, todayLocal } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
 
 export const metadata = { title: 'Details' };
 const A = (v: number) => amt(v, false).replace(/\.00$/, '');
-const TITLES: Record<string, string> = { stock: 'Stock value', cash: 'Cash and bank', distributors: 'Distributor accounts', profit: 'Gross profit', expenses: 'Expenses this month' };
+const TITLES: Record<string, string> = { stock: 'Stock in hand', cash: 'Cash and bank', distributors: 'Distributor accounts', profit: 'Gross profit', expenses: 'Expenses this month' };
 
 // What is behind each dashboard tile.
 export default async function TileDetail({ params }: { params: Promise<{ detail: string }> }) {
@@ -25,17 +25,24 @@ export default async function TileDetail({ params }: { params: Promise<{ detail:
   let total: React.ReactNode = null;
 
   if (detail === 'stock') {
-    const rows = await stockByProduct(db);
-    const sum = rows.reduce((s, r) => s + r.value, 0);
-    const pcs = rows.reduce((s, r) => s + r.qty, 0);
-    total = <><b className="money">AFN {A(sum)}</b><small>{rows.length} {t(loc, 'Products')} · {pcs.toLocaleString('en-US')} {t(loc, 'pcs')}</small></>;
-    body = rows.length === 0 ? <p className="muted">{t(loc, 'No entries yet.')}</p> : rows.map((r) => (
-      <Link key={r.id} href={`/products/${r.id}`} className="bx-row st-row" style={{ textDecoration: 'none', color: 'inherit' }}>
-        {r.imageId ? <img className="st-img" src={`/media/product/${r.imageId}`} alt="" loading="lazy" /> : <span className="st-img st-noimg" aria-hidden="true">{r.name.slice(0, 1)}</span>}
-        <div style={{ flex: 1 }}><b>{r.name}</b><span>{r.sku} · {r.qty.toLocaleString('en-US')} {t(loc, 'pcs')}</span></div>
-        <b className="money">{A(r.value)}</b>
-      </Link>
-    ));
+    const rows = [...(await stockByProduct(db))].sort((x, y) => y.qty - x.qty);
+    const sum = rows.reduce((t2, r) => t2 + r.value, 0);
+    const pcs = rows.reduce((t2, r) => t2 + r.qty, 0);
+    const maxQty = Math.max(1, ...rows.map((r) => r.qty));
+    const lowCount = rows.filter((r) => stockLevel(r.qty, r.minStock) === 'low').length;
+    const LEVEL = { good: t(loc, 'Good'), ok: t(loc, 'OK'), low: t(loc, 'Low') };
+    total = <><b className="money">{pcs.toLocaleString('en-US')} {t(loc, 'pcs')}</b><small>{rows.length} {t(loc, 'Products')} · AFN {A(sum)}{lowCount ? ` · ${lowCount} ${t(loc, 'low')}` : ''}</small></>;
+    body = rows.length === 0 ? <p className="muted">{t(loc, 'No entries yet.')}</p> : rows.map((r) => {
+      const lv = stockLevel(r.qty, r.minStock);
+      return (
+        <Link key={r.id} href={`/products/${r.id}`} className="sq-row">
+          {r.imageId ? <img src={`/media/product/${r.imageId}`} alt="" loading="lazy" /> : <span className="sq-ph" aria-hidden="true">{r.name.slice(0, 1)}</span>}
+          <span className="sq-n">{r.name}</span>
+          <span className="sq-q money">{r.qty.toLocaleString('en-US')} <span className={`sq-tag ${lv}`}>{LEVEL[lv]}</span></span>
+          <span className="sq-bar"><i className={lv === 'low' ? 'low' : ''} style={{ width: `${Math.max(2, (r.qty / maxQty) * 100)}%` }} /></span>
+        </Link>
+      );
+    });
   } else if (detail === 'cash') {
     const lines = await accountLines(db, [ACC.cash, ACC.bank]);
     const cash = (await accountLines(db, [ACC.cash])).at(-1)?.balance ?? 0;
