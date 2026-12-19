@@ -767,3 +767,8 @@ a:hover { color: #161616; }
 @media (max-width: 600px) { .site-head { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 28px; } }
 /* Website header scrolls away with the page (not fixed at the top) */
 .site-head { position: static; }
+/* Footer brand row: name hidden, tagline centred between the two logos */
+.sf-brand b.sf-name { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sf-brand { align-items: center; }
+.sf-brand div { align-items: center; justify-content: center; text-align: center; padding: 0 4px; }
+.sf-brand span { color: var(--yellow); font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: .2px; }

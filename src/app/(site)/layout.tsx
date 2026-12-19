@@ -25,7 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <SiteNav items={[
           { href: '/', label: t(loc, 'Home'), icon: 'home' },
           { href: '/catalogue', label: t(loc, 'Products'), icon: 'products' },
-          { href: '/about', label: t(loc, 'About'), icon: 'about' },
+          { href: '/login', label: t(loc, 'Login'), icon: 'login' },
           { href: '/contact', label: t(loc, 'Contact'), icon: 'contact' },
         ]} lang={loc} dir={isRtl(loc) ? 'rtl' : 'ltr'} />
       </header>
@@ -34,7 +34,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="sf-in">
           <div className="sf-brand">
             <img src="/logo-v4.png" alt="" width={56} height={56} />
-            <div><b>{c.name}</b><span>{t(loc, c.tagline)}</span></div>
+            <div><b className="sf-name">{c.name}</b><span>{t(loc, c.tagline)}</span></div>
             <img src="/biocos-logo.png" alt="Biocos Cosmetics" className="sf-biocos" width={86} height={40} />
           </div>
           <div className="sf-contacts">
@@ -64,10 +64,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             )}
           </div>
           <nav className="sf-links">
-            <Link href="/catalogue">{t(loc, 'Products')}</Link>
             <Link href="/about">{t(loc, 'About us')}</Link>
-            <Link href="/contact">{t(loc, 'Contact')}</Link>
-            <Link href="/login">{t(loc, 'Login')}</Link>
           </nav>
           <p className="site-copy">© {new Date().getFullYear()} {c.name}. {t(loc, 'Biocos is a trademark of its owner.')}</p>
         </div>
