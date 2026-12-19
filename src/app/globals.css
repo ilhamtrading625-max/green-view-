@@ -637,3 +637,8 @@ a:hover { color: #161616; }
 /* Headers keep their English layout and font in every language */
 .mobile-head, .site-head, .side .brand { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.5; }
 .site-head .site-nav[dir='rtl'], .site-head .lang-list { font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif; }
+
+/* Stock list with product pictures */
+.st-row { align-items: center; }
+.st-img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: #faf9f5; border: 1px solid #efe3b0; }
+.st-noimg { display: flex; align-items: center; justify-content: center; background: #161616; color: var(--yellow); font-weight: 800; font-size: 20px; border: 0; }

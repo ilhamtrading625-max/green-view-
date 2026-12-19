@@ -30,8 +30,9 @@ export default async function TileDetail({ params }: { params: Promise<{ detail:
     const pcs = rows.reduce((s, r) => s + r.qty, 0);
     total = <><b className="money">AFN {A(sum)}</b><small>{rows.length} {t(loc, 'Products')} · {pcs.toLocaleString('en-US')} {t(loc, 'pcs')}</small></>;
     body = rows.length === 0 ? <p className="muted">{t(loc, 'No entries yet.')}</p> : rows.map((r) => (
-      <Link key={r.id} href={`/products/${r.id}`} className="bx-row" style={{ textDecoration: 'none', color: 'inherit' }}>
-        <div><b>{r.name}</b><span>{r.sku} · {r.qty.toLocaleString('en-US')} {t(loc, 'pcs')}</span></div>
+      <Link key={r.id} href={`/products/${r.id}`} className="bx-row st-row" style={{ textDecoration: 'none', color: 'inherit' }}>
+        {r.imageId ? <img className="st-img" src={`/media/product/${r.imageId}`} alt="" loading="lazy" /> : <span className="st-img st-noimg" aria-hidden="true">{r.name.slice(0, 1)}</span>}
+        <div style={{ flex: 1 }}><b>{r.name}</b><span>{r.sku} · {r.qty.toLocaleString('en-US')} {t(loc, 'pcs')}</span></div>
         <b className="money">{A(r.value)}</b>
       </Link>
     ));

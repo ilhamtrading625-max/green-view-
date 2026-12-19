@@ -105,12 +105,13 @@ export async function accountLines(db: Db, codes: string[], from?: string, to?: 
 }
 
 /** Stock by product: pieces and value at cost in the main, branch and transit stores. */
-export async function stockByProduct(db: Db): Promise<Array<{ id: number; name: string; sku: string; qty: number; value: number }>> {
-  const rows = await db.all<{ id: number; name: string; sku: string; q: string | null; v: string | null }>(
-    `SELECT p.id, p.name, p.sku, SUM(sb.quantity) AS q, SUM(sb.quantity * b.unit_cost) AS v
+export async function stockByProduct(db: Db): Promise<Array<{ id: number; name: string; sku: string; qty: number; value: number; imageId: number | null }>> {
+  const rows = await db.all<{ id: number; name: string; sku: string; q: string | null; v: string | null; img: number | null }>(
+    `SELECT p.id, p.name, p.sku, SUM(sb.quantity) AS q, SUM(sb.quantity * b.unit_cost) AS v,
+            (SELECT MAX(i.id) FROM product_images i WHERE i.product_id = p.id AND i.is_primary = 1) AS img
        FROM stock_balances sb JOIN batches b ON b.id = sb.batch_id JOIN warehouses w ON w.id = sb.warehouse_id JOIN products p ON p.id = sb.product_id
       WHERE w.kind IN ('main','branch','transit') GROUP BY p.id, p.name, p.sku`);
-  return rows.map((r) => ({ id: r.id, name: r.name, sku: r.sku, qty: Number(r.q ?? 0), value: Math.round(Number(r.v ?? 0) * 100) / 100 }))
+  return rows.map((r) => ({ id: r.id, name: r.name, sku: r.sku, qty: Number(r.q ?? 0), value: Math.round(Number(r.v ?? 0) * 100) / 100, imageId: r.img ? Number(r.img) : null }))
     .filter((r) => r.qty !== 0).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name));
 }
 
