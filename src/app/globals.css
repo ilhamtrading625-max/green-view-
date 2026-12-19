@@ -584,3 +584,40 @@ input[readonly] { background: #f5f3ee; color: var(--muted); }
 .lang-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .lang-pick button { padding: 14px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif; }
 .lang-pick button.on { background: var(--green); color: #fff; border-color: var(--yellow); }
+@media (max-width: 860px) {
+  .mobile-head .logo-link { margin-inline-start: 14px; }
+  .mobile-head img { width: 84px; height: 84px; }
+}
+
+/* ── Black and gold everywhere: tabs, buttons, chips and icons follow the logo ── */
+.nav a.active { background: var(--yellow); color: #111; }
+.nav a:hover:not(.active) { background: rgba(252,207,8,.14); color: #fff; }
+.side .icon-btn { background: rgba(252,207,8,.16); color: var(--yellow); }
+@media (max-width: 860px) {
+  .bottom-nav { background: #161616; border-top: 3px solid var(--yellow); }
+  .bottom-nav a { color: rgba(255,255,255,.72); border-radius: 12px; }
+  .bottom-nav a.active { color: #111; background: var(--yellow); }
+}
+.btn { background: #161616; color: var(--yellow); }
+.btn:hover { background: #000; color: var(--yellow); }
+.btn.secondary { background: #fff; color: #161616; border-color: var(--yellow); }
+.btn.secondary:hover { background: var(--yellow); color: #111; }
+.btn.soft { background: #fdf3c2; color: #161616; }
+.btn.soft:hover { background: var(--yellow); color: #111; }
+.btn.danger { background: var(--red); color: #fff; }
+.chip, .badge { background: #fdf3c2; color: #5c4700; }
+.tile .ic, .tile .ic.amber { background: #161616; color: var(--yellow); }
+.tile .ic.red { background: #161616; color: #ff8a7a; }
+.bars i { background: #f3e3a0; }
+.bars i.today { background: var(--yellow); box-shadow: inset 0 0 0 2px #161616; }
+.bx-tabs a.on { color: #161616; border-bottom-color: var(--yellow); }
+.bx-kinds a.on, .s-chips a.on, .s-chips-scroll a.on { background: #161616; color: var(--yellow); border-color: var(--yellow); }
+.bx-barcol.on { background: #fdf3c2; }
+.lang-list button.on, .lang-pick button.on { background: #161616; color: var(--yellow); border-color: var(--yellow); }
+.pill { border: 1.5px solid transparent; }
+.pill:hover { border-color: var(--yellow); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--yellow); outline-offset: 0; border-color: #161616; }
+a { color: #6b5200; }
+a:hover { color: #161616; }
+.s-btn { background: #161616; color: var(--yellow); }
+.s-btn:hover { background: #000; color: var(--yellow); }
