@@ -684,3 +684,17 @@ a:hover { color: #161616; }
 [dir='rtl'] .sq-bar i { background: linear-gradient(270deg, #161616, var(--yellow)); }
 .sq-bar i.low { background: #e5533d; }
 .sq-more { display: block; text-align: center; margin-top: 12px; font-size: 13px; font-weight: 800; color: #8a6a12; text-decoration: none; }
+
+/* Dashboard figures as one list (design 2) */
+.dl { background: var(--card); border-radius: 20px; padding: 4px 14px; box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-top: 16px; }
+.dl-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f2eee4; color: var(--ink); text-decoration: none; }
+.dl-row:last-child { border-bottom: 0; }
+.dl-row:hover { color: var(--ink); }
+.dl-ic { flex: none; width: 42px; height: 42px; border-radius: 13px; background: #161616; color: var(--yellow); display: flex; align-items: center; justify-content: center; }
+.dl-ic.red { color: #ff8a7a; }
+.dl-m { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dl-m small { font-size: 13px; color: var(--muted); }
+.dl-m em { font-style: normal; font-size: 11px; color: #8a6a12; }
+.dl-v { flex: none; font-size: 17px; font-weight: 800; white-space: nowrap; }
+.dl-go { flex: none; color: #b5ad97; font-size: 20px; line-height: 1; }
+[dir='rtl'] .dl-go { transform: scaleX(-1); }
