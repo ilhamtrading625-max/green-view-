@@ -191,34 +191,42 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
       )}
 
       {months.map((m) => (
-        <section className="bx-month" key={m.key}>
+        <section className="bc-month" key={m.key}>
           <h3>{t(loc, MONTHS[Number(m.key.slice(5, 7)) - 1])} {m.key.slice(0, 4)}</h3>
-          {m.docs.map((d) => (
-            <details key={d.id} className="bx-doc">
-              <summary className="bx-row">
-                <div>
-                  <b>{TITLE[d.doc_type] ?? d.doc_type}{d.doc_type === 'invoice' ? ` ${d.doc_no}` : ''}</b>
-                  <span>{d.date.slice(8, 10)} {t(loc, MONTHS[Number(d.date.slice(5, 7)) - 1]).slice(0, 3)} · {d.doc_type === 'invoice' && d.cartons ? `${d.cartons} ctn · ${d.qty} pcs` : (d.particulars || d.doc_no)}</span>
-                </div>
-                <span className="bx-amt">
-                  <b className={`money ${d.debit > 0 ? '' : 'minus'}`}>{d.debit > 0 ? `+${amt(d.debit, false).replace(/\.00$/, '')}` : `−${amt(d.credit, false).replace(/\.00$/, '')}`}</b>
-                  <small className="money">{amt(d.balance, false)}</small>
-                </span>
-              </summary>
-              {d.lines.length > 0 && (
-                <div className="table-wrap" style={{ margin: '0 0 12px' }}>
-                  <table>
-                    <thead><tr><th>{t(loc, 'Product')}</th><th className="num">{t(loc, 'Qty')}</th><th className="num">{t(loc, 'Rate')}</th><th className="num">PKR</th></tr></thead>
-                    <tbody>
-                      {d.lines.map((l, i) => l.kind === 'note'
-                        ? <tr key={i}><td colSpan={4} className="muted" style={{ fontSize: 12 }}>{l.name}</td></tr>
-                        : <tr key={i}><td>{l.name}</td><td className="num">{l.cartons !== null ? `${l.cartons} ctn` : ''}{l.qty ? <div className="muted" style={{ fontSize: 12 }}>{l.qty} pcs</div> : null}</td><td className="num money">{l.rate ? amt(l.rate, false) : ''}</td><td className="num money">{amt(l.amount, false)}</td></tr>)}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </details>
-          ))}
+          {m.docs.map((d) => {
+            const k = d.doc_type === 'invoice' ? 'buy' : d.doc_type === 'receipt' ? 'pay' : 'credit';
+            return (
+              <details key={d.id} className={`bc-card ${k}`}>
+                <summary>
+                  <span className={`bc-ic ${k}`} aria-hidden="true">
+                    {k === 'buy'
+                      ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5zM3 8v8l9 5 9-5V8M12 13v8" /></svg>
+                      : k === 'pay'
+                        ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                        : <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /></svg>}
+                  </span>
+                  <span className="bc-mid">
+                    <b>{TITLE[d.doc_type] ?? d.doc_type}{d.doc_type === 'invoice' ? ` ${d.doc_no}` : ''}</b>
+                    <small>{d.date.slice(8, 10)} {t(loc, MONTHS[Number(d.date.slice(5, 7)) - 1]).slice(0, 3)} · {d.doc_type === 'invoice' && d.cartons ? `${Number(d.cartons).toLocaleString('en-US')} ctn · ${Number(d.qty).toLocaleString('en-US')} pcs` : (d.particulars || d.doc_no)}</small>
+                    <span className="bc-bal money">{t(loc, 'Balance')} {amt(d.balance, false)}</span>
+                  </span>
+                  <b className={`bc-amt money ${k}`}>{d.debit > 0 ? `+${amt(d.debit, false).replace(/\.00$/, '')}` : `−${amt(d.credit, false).replace(/\.00$/, '')}`}</b>
+                </summary>
+                {d.lines.length > 0 && (
+                  <div className="table-wrap bc-lines">
+                    <table>
+                      <thead><tr><th>{t(loc, 'Product')}</th><th className="num">{t(loc, 'Qty')}</th><th className="num">{t(loc, 'Rate')}</th><th className="num">PKR</th></tr></thead>
+                      <tbody>
+                        {d.lines.map((l, i) => l.kind === 'note'
+                          ? <tr key={i}><td colSpan={4} className="muted" style={{ fontSize: 12 }}>{l.name}</td></tr>
+                          : <tr key={i}><td>{l.name}</td><td className="num">{l.cartons !== null ? `${l.cartons} ctn` : ''}{l.qty ? <div className="muted" style={{ fontSize: 12 }}>{l.qty} pcs</div> : null}</td><td className="num money">{l.rate ? amt(l.rate, false) : ''}</td><td className="num money">{amt(l.amount, false)}</td></tr>)}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </details>
+            );
+          })}
         </section>
       ))}
 
