@@ -663,3 +663,24 @@ a:hover { color: #161616; }
 .bc-amt.pay, .bc-amt.credit { color: #1f8a4c; }
 .bc-card[open] { box-shadow: 0 6px 18px rgba(0,0,0,.10); }
 .bc-lines { margin: 0 12px 12px; }
+
+/* Dashboard: stock in hand, bar list (design 1) */
+.sq-card { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+.sq-tot { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+.sq-tot small { display: block; color: var(--muted); font-size: 12px; }
+.sq-tot b { font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+.sq-tag { font-size: 11px; font-weight: 800; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+.sq-tag.low { background: #ffe3dc; color: #b42318; }
+.sq-tag.ok { background: #fff3b0; color: #5c4700; }
+.sq-tag.good { background: #161616; color: var(--yellow); }
+.sq-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f2eee4; color: var(--ink); text-decoration: none; }
+.sq-row:hover { color: var(--ink); }
+.sq-row img, .sq-ph { grid-row: 1 / span 2; width: 34px; height: 34px; border-radius: 10px; object-fit: contain; background: #faf9f5; }
+.sq-ph { display: flex; align-items: center; justify-content: center; background: #161616; color: var(--yellow); font-weight: 800; font-size: 13px; }
+.sq-n { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sq-q { font-size: 13px; font-weight: 800; text-align: end; }
+.sq-bar { grid-column: 2 / -1; height: 9px; background: #f3eedf; border-radius: 99px; overflow: hidden; }
+.sq-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #161616, var(--yellow)); }
+[dir='rtl'] .sq-bar i { background: linear-gradient(270deg, #161616, var(--yellow)); }
+.sq-bar i.low { background: #e5533d; }
+.sq-more { display: block; text-align: center; margin-top: 12px; font-size: 13px; font-weight: 800; color: #8a6a12; text-decoration: none; }

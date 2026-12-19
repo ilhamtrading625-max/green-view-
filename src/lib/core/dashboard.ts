@@ -105,13 +105,13 @@ export async function accountLines(db: Db, codes: string[], from?: string, to?: 
 }
 
 /** Stock by product: pieces and value at cost in the main, branch and transit stores. */
-export async function stockByProduct(db: Db): Promise<Array<{ id: number; name: string; sku: string; qty: number; value: number; imageId: number | null }>> {
-  const rows = await db.all<{ id: number; name: string; sku: string; q: string | null; v: string | null; img: number | null }>(
-    `SELECT p.id, p.name, p.sku, SUM(sb.quantity) AS q, SUM(sb.quantity * b.unit_cost) AS v,
+export async function stockByProduct(db: Db): Promise<Array<{ id: number; name: string; sku: string; qty: number; value: number; imageId: number | null; minStock: number }>> {
+  const rows = await db.all<{ id: number; name: string; sku: string; q: string | null; v: string | null; img: number | null; ms: string | null }>(
+    `SELECT p.id, p.name, p.sku, p.min_stock AS ms, SUM(sb.quantity) AS q, SUM(sb.quantity * b.unit_cost) AS v,
             (SELECT MAX(i.id) FROM product_images i WHERE i.product_id = p.id AND i.is_primary = 1) AS img
        FROM stock_balances sb JOIN batches b ON b.id = sb.batch_id JOIN warehouses w ON w.id = sb.warehouse_id JOIN products p ON p.id = sb.product_id
-      WHERE w.kind IN ('main','branch','transit') GROUP BY p.id, p.name, p.sku`);
-  return rows.map((r) => ({ id: r.id, name: r.name, sku: r.sku, qty: Number(r.q ?? 0), value: Math.round(Number(r.v ?? 0) * 100) / 100, imageId: r.img ? Number(r.img) : null }))
+      WHERE w.kind IN ('main','branch','transit') GROUP BY p.id, p.name, p.sku, p.min_stock`);
+  return rows.map((r) => ({ id: r.id, name: r.name, sku: r.sku, qty: Number(r.q ?? 0), value: Math.round(Number(r.v ?? 0) * 100) / 100, imageId: r.img ? Number(r.img) : null, minStock: Number(r.ms ?? 0) }))
     .filter((r) => r.qty !== 0).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name));
 }
 
@@ -152,4 +152,10 @@ export async function expensesByAccount(db: Db, from: string, to: string): Promi
 
 export async function expenseCodes(db: Db): Promise<string[]> {
   return (await db.all<{ code: string }>("SELECT code FROM accounts WHERE type = 'expense' AND is_group = 0 AND code >= '6000'")).map((r) => r.code);
+}
+
+/** Stock level label: below the product's minimum (or 300 pcs if none set) is Low; under 2,000 is OK; more is Good. */
+export function stockLevel(qty: number, minStock: number): 'low' | 'ok' | 'good' {
+  const low = minStock > 0 ? minStock : 300;
+  return qty < low ? 'low' : qty < 2000 ? 'ok' : 'good';
 }

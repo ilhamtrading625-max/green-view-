@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { pageGuard, db, locale } from '@/lib/server/context.ts';
-import { attention, dashboardFigures, salesTrend } from '@/lib/core/dashboard.ts';
+import { attention, dashboardFigures, salesTrend, stockByProduct, stockLevel } from '@/lib/core/dashboard.ts';
 import { supplierFx } from '@/lib/core/fx.ts';
 import { amt } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
@@ -26,7 +26,13 @@ export default async function Dashboard() {
   const { user, perms } = await pageGuard('dashboard.view');
   const loc = await locale();
   const d = db();
-  const [f, week, alerts] = await Promise.all([dashboardFigures(d), salesTrend(d, 7), attention(d)]);
+  const [f, week, alerts, stock] = await Promise.all([dashboardFigures(d), salesTrend(d, 7), attention(d), stockByProduct(d)]);
+  const byQty = [...stock].sort((a, b) => b.qty - a.qty);
+  const totalPcs = byQty.reduce((s, r) => s + r.qty, 0);
+  const maxQty = Math.max(1, ...byQty.map((r) => r.qty));
+  const lowCount = byQty.filter((r) => stockLevel(r.qty, r.minStock) === 'low').length;
+  const stockShown = byQty.length > 10 ? [...byQty.slice(0, 7), ...byQty.slice(-3)] : byQty;
+  const LEVEL = { good: t(loc, 'Good'), ok: t(loc, 'OK'), low: t(loc, 'Low') };
   const bio = await d.one<{ id: number }>("SELECT id FROM suppliers WHERE code = 'BIOCOS'");
   const biocos = bio ? await supplierFx(d, bio.id) : null;
   const owner = user.user_type === 'owner';
@@ -98,6 +104,30 @@ export default async function Dashboard() {
           <div className="item" key={text}><span className="dot" style={{ background: color }} /><span>{text}</span><span className="muted">{action}</span></div>
         ))}
       </div>
+
+      {byQty.length > 0 && (
+        <>
+          <div className="section-head"><h2>{t(loc, 'Stock in hand')}</h2></div>
+          <section className="sq-card">
+            <div className="sq-tot">
+              <div><small>{t(loc, 'Total stock')}</small><b className="money">{totalPcs.toLocaleString('en-US')} {t(loc, 'pcs')}</b></div>
+              {lowCount > 0 && <span className="sq-tag low">{lowCount} {t(loc, 'low')}</span>}
+            </div>
+            {stockShown.map((r) => {
+              const lv = stockLevel(r.qty, r.minStock);
+              return (
+                <Link key={r.id} href={`/products/${r.id}`} className="sq-row">
+                  {r.imageId ? <img src={`/media/product/${r.imageId}`} alt="" loading="lazy" /> : <span className="sq-ph" aria-hidden="true">{r.name.slice(0, 1)}</span>}
+                  <span className="sq-n">{r.name}</span>
+                  <span className="sq-q money">{r.qty.toLocaleString('en-US')} <span className={`sq-tag ${lv}`}>{LEVEL[lv]}</span></span>
+                  <span className="sq-bar"><i className={lv === 'low' ? 'low' : ''} style={{ width: `${Math.max(2, (r.qty / maxQty) * 100)}%` }} /></span>
+                </Link>
+              );
+            })}
+            <Link href="/dashboard/stock" className="sq-more">{t(loc, 'See all')} {byQty.length} {t(loc, 'Products')} ›</Link>
+          </section>
+        </>
+      )}
     </>
   );
 }
