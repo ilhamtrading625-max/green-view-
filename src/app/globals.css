@@ -573,3 +573,14 @@ input[readonly] { background: #f5f3ee; color: var(--muted); }
   .site-brand b { font-size: 36px; letter-spacing: -.6px; }
   .site-brand small { font-size: 21px; margin-top: 2px; }
 }
+
+/* Admin on phones: no language button in the header (it is on the More page); bigger name */
+@media (max-width: 860px) {
+  .mobile-head { gap: 14px; }
+  .mobile-head .t { align-items: center; text-align: center; }
+  .mobile-head .t b { font-size: 30px; letter-spacing: -.5px; line-height: 1.1; }
+  .mobile-head .t small { font-size: 16px; }
+}
+.lang-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lang-pick button { padding: 14px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif; }
+.lang-pick button.on { background: var(--green); color: #fff; border-color: var(--yellow); }
