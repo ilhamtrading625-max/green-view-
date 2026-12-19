@@ -763,4 +763,4 @@ a:hover { color: #161616; }
 /* Website header on phones: a taller black band around the logo */
 @media (max-width: 600px) { .site-head { padding-top: calc(18px + env(safe-area-inset-top)); padding-bottom: 22px; } }
 /* Website header: gold line at the top too, matching the one at the bottom */
-.site-head { border-top: 2px solid var(--yellow); }
+.site-head { border-top: 2px solid #b8960a; }
