@@ -16,7 +16,7 @@ export default async function LoginChooser() {
   return (
     <main className="auth">
       <div className="card">
-        <Link href="/" aria-label={t(loc, 'Back to website')}><img className="logo" src="/logo.png" alt="Green View Trading Ltd" /></Link>
+        <Link href="/" aria-label={t(loc, 'Back to website')}><img className="logo" src="/logo-v2.png" alt="Green View Trading Ltd" /></Link>
         <div className="brand-t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></div>
         <h1>{t(loc, 'Login')}</h1>
         <div className="choose">

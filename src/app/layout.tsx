@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: { default: 'Green View Trading Ltd', template: '%s · Green View' },
   description: 'Authorised distributor of Biocos Cosmetics in Afghanistan',
   applicationName: 'Green View',
-  icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
+  icons: { icon: '/favicon-v2.png', apple: '/apple-touch-icon-v2.png' },
   appleWebApp: { capable: true, title: 'Green View', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
 };

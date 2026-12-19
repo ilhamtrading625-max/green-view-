@@ -28,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="shell">
       <aside className="side">
         <Link href="/" className="brand" title="Open website">
-          <img src="/logo.png" alt="Green View Trading Ltd – open website" />
+          <img src="/logo-v2.png" alt="Green View Trading Ltd – open website" />
           <div><b>Green View</b><small>Trading Ltd · Biocos</small></div>
         </Link>
         <SideNav items={items} />
@@ -36,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
       <div className="content">
         <header className="mobile-head">
-          <Link href="/" className="logo-link" title="Open website"><img src="/logo.png" alt="Green View Trading Ltd – open website" /></Link>
+          <Link href="/" className="logo-link" title="Open website"><img src="/logo-v2.png" alt="Green View Trading Ltd – open website" /></Link>
           <span className="t"><b>Green View</b><small>Trading Ltd · Biocos</small></span>
           {langForm}
         </header>
