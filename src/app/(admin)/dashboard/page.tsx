@@ -31,7 +31,7 @@ export default async function Dashboard() {
   const totalPcs = byQty.reduce((s, r) => s + r.qty, 0);
   const maxQty = Math.max(1, ...byQty.map((r) => r.qty));
   const lowCount = byQty.filter((r) => stockLevel(r.qty, r.minStock) === 'low').length;
-  const stockShown = byQty.length > 10 ? [...byQty.slice(0, 7), ...byQty.slice(-3)] : byQty;
+  const stockShown = byQty;
   const LEVEL = { good: t(loc, 'Good'), ok: t(loc, 'OK'), low: t(loc, 'Low') };
   const bio = await d.one<{ id: number }>("SELECT id FROM suppliers WHERE code = 'BIOCOS'");
   const biocos = bio ? await supplierFx(d, bio.id) : null;
@@ -125,7 +125,6 @@ export default async function Dashboard() {
                 </Link>
               );
             })}
-            <Link href="/dashboard/stock" className="sq-more">{t(loc, 'See all')} {byQty.length} {t(loc, 'Products')} ›</Link>
           </section>
         </>
       )}
