@@ -41,17 +41,18 @@ export default async function Dashboard() {
   const maxDay = Math.max(0, ...week.map((x) => x.amount));
   const weekTotal = week.reduce((s, x) => s + x.amount, 0);
 
-  // Dashboard figures as one list: icon, label (and note), amount, arrow. Amounts never wrap.
+  // Dashboard figures as square boxes: round icon, label, amount (currency small), note.
   const tile = (icon: React.ReactNode, tone: '' | 'amber' | 'red', label: string, value: string, note?: string, href?: string) => {
+    const m = /^(-?)([A-Z]{3}) (.*)$/.exec(value);
     const body = (
       <>
-        <span className={`dl-ic ${tone}`}><Ico d={icon} /></span>
-        <span className="dl-m"><small>{label}</small>{note && <em>{note}</em>}</span>
-        <b className="dl-v money">{value}</b>
-        {href && <span className="dl-go" aria-hidden="true">›</span>}
+        <span className={`sb-ic ${tone}`}><Ico d={icon} /></span>
+        <span className="sb-l">{label}</span>
+        <b className="sb-v money">{m ? <><i>{m[2]}</i>{m[1]}{m[3]}</> : value}</b>
+        {note && <em className="sb-n">{note}</em>}
       </>
     );
-    return href ? <Link href={href} className="dl-row" key={label}>{body}</Link> : <div className="dl-row" key={label}>{body}</div>;
+    return href ? <Link href={href} className="sb" key={label}>{body}</Link> : <div className="sb" key={label}>{body}</div>;
   };
 
   const items: Array<[string, string, string]> = [];
@@ -84,7 +85,7 @@ export default async function Dashboard() {
         </div>
       </section>
 
-      <div className="dl">
+      <div className="sbox">
         {seeMoney && tile(I.box, '', t(loc, 'Stock value'), amt(f.stockValue), undefined, '/dashboard/stock')}
         {seeMoney && tile(I.cash, '', t(loc, 'Cash and bank'), amt(f.cashBank), undefined, '/dashboard/cash')}
         {seeMoney && tile(I.people, 'amber', t(loc, 'Distributor accounts'), amt(Math.abs(f.distributorNet)),
