@@ -729,3 +729,15 @@ a:hover { color: #161616; }
 @media (max-width: 860px) {
   .mobile-head .t { margin-top: 22px; margin-inline-end: 14px; }
 }
+
+/* Website header: frameless gold logo (no circle), bigger */
+.site-brand > img.logo-flat { width: 120px; height: auto; border: 0; border-radius: 0; box-shadow: none; background: none; }
+@media (max-width: 600px) { .site-brand > img.logo-flat { width: 128px; height: auto; margin-inline-start: -6px; } }
+@media (max-width: 600px) {
+  .site-brand b { font-size: 30px; }
+  .site-brand small { font-size: 17px; }
+}
+@media (max-width: 600px) {
+  .site-brand > img.logo-flat { width: 110px; }
+  .site-brand span { position: relative; top: 14px; }
+}
