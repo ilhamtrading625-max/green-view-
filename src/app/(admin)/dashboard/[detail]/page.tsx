@@ -38,7 +38,7 @@ export default async function TileDetail({ params }: { params: Promise<{ detail:
         <Link key={r.id} href={`/products/${r.id}`} className="sq-row">
           {r.imageId ? <img src={`/media/product/${r.imageId}`} alt="" loading="lazy" /> : <span className="sq-ph" aria-hidden="true">{r.name.slice(0, 1)}</span>}
           <span className="sq-n">{r.name}</span>
-          <span className="sq-q money">{r.qty.toLocaleString('en-US')} <span className={`sq-tag ${lv}`}>{LEVEL[lv]}</span></span>
+          <span className="sq-q"><small>{t(loc, 'pcs')}</small><b className="money">{r.qty.toLocaleString('en-US')}</b><span className={`sq-tag ${lv}`}>{LEVEL[lv]}</span></span>
           <span className="sq-bar"><i className={lv === 'low' ? 'low' : ''} style={{ width: `${Math.max(2, (r.qty / maxQty) * 100)}%` }} /></span>
         </Link>
       );
