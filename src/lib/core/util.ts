@@ -46,10 +46,18 @@ export function assertDate(v: string, field = 'date'): string {
 }
 
 /** Amount in Afghani with thousands grouping: AFN 1,234,567.00 */
+/** Money for reading: whole rupees/afghanis only (paisa are dropped, rounded), e.g. "AFN 1,234,568". */
 export function amt(v: unknown, symbol = true): string {
+  const n = Math.round(Number(v ?? 0));
+  const grouped = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${n < 0 ? '-' : ''}${symbol ? CURRENCY + ' ' : ''}${grouped}`;
+}
+
+/** Unit prices and rates keep up to 2 decimals (69.6 stays 69.6), e.g. "AFN 69.6". */
+export function amtRate(v: unknown, symbol = true): string {
   const n = Number(v ?? 0);
-  const neg = n < 0;
   const [int, dec] = Math.abs(n).toFixed(2).split('.');
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${neg ? '-' : ''}${symbol ? CURRENCY + ' ' : ''}${grouped}.${dec}`;
+  const d = dec.replace(/0+$/, '');
+  return `${n < 0 ? '-' : ''}${symbol ? CURRENCY + ' ' : ''}${grouped}${d ? '.' + d : ''}`;
 }

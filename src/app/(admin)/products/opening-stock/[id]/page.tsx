@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { pageGuard, dbReady, locale } from '@/lib/server/context.ts';
 import { openingStockSummary } from '@/lib/core/opening-stock.ts';
 import { rateOn } from '@/lib/core/fx.ts';
-import { amt } from '@/lib/core/util.ts';
+import { amt, amtRate } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
 import { confirmOpeningStock } from '../actions.ts';
 
@@ -58,8 +58,8 @@ export default async function OpeningStockPreview({ params, searchParams }: { pa
                 <td>{r.product}{!r.exists && <span className="chip" style={{ marginInlineStart: 6 }}>{t(loc, 'new')}</span>}
                   {r.stockName && r.stockName.toUpperCase() !== r.product && <div className="muted" style={{ fontSize: 12 }}>{r.stockName}</div>}</td>
                 <td className="num">{N(r.qty)}{r.pcs && r.qty ? <div className="muted" style={{ fontSize: 12 }}>{(r.qty / r.pcs).toFixed(1)} ctn</div> : null}</td>
-                <td className="num money">{amt(r.costPkr, false)}</td>
-                <td className="num money">{amt(r.saleAfn, false)}</td>
+                <td className="num money">{amtRate(r.costPkr, false)}</td>
+                <td className="num money">{amtRate(r.saleAfn, false)}</td>
               </tr>
             ))}
           </tbody>

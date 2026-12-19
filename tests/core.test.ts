@@ -73,9 +73,9 @@ test('document numbers are sequential and never repeat', async () => {
 });
 
 test('Afghani amounts use thousands grouping', () => {
-  assert.equal(amt(1234567.5), 'AFN 1,234,567.50');
-  assert.equal(amt(-850), '-AFN 850.00');
-  assert.equal(amt(100000, false), '100,000.00');
+  assert.equal(amt(1234567.5), 'AFN 1,234,568');
+  assert.equal(amt(-850), '-AFN 850');
+  assert.equal(amt(100000, false), '100,000');
 });
 
 // ───────── Authentication ─────────

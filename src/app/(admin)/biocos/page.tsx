@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { pageGuard, dbReady, currentUser, locale } from '@/lib/server/context.ts';
 import { CHANNELS, paySupplier, rateOn, supplierFx, supplierOpening, supplierStatement, type Channel } from '@/lib/core/fx.ts';
-import { amt, BusinessError, todayLocal } from '@/lib/core/util.ts';
+import { amt, amtRate, BusinessError, todayLocal } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
 import { supplierHistory } from '@/lib/core/supplier-import.ts';
 import { uploadStatement } from './import-actions.ts';
@@ -219,7 +219,7 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
                       <tbody>
                         {d.lines.map((l, i) => l.kind === 'note'
                           ? <tr key={i}><td colSpan={4} className="muted" style={{ fontSize: 12 }}>{l.name}</td></tr>
-                          : <tr key={i}><td>{l.name}</td><td className="num">{l.cartons !== null ? `${l.cartons} ctn` : ''}{l.qty ? <div className="muted" style={{ fontSize: 12 }}>{l.qty} pcs</div> : null}</td><td className="num money">{l.rate ? amt(l.rate, false) : ''}</td><td className="num money">{amt(l.amount, false)}</td></tr>)}
+                          : <tr key={i}><td>{l.name}</td><td className="num">{l.cartons !== null ? `${l.cartons} ctn` : ''}{l.qty ? <div className="muted" style={{ fontSize: 12 }}>{l.qty} pcs</div> : null}</td><td className="num money">{l.rate ? amtRate(l.rate, false) : ''}</td><td className="num money">{amt(l.amount, false)}</td></tr>)}
                       </tbody>
                     </table>
                   </div>
