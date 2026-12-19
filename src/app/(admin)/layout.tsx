@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="shell">
       <aside className="side">
-        <Link href="/" className="brand" title="Open website">
+        <Link href="/" className="brand" title="Open website" dir="ltr">
           <img src="/logo-v3.png" alt="Green View Trading Ltd – open website" />
           <div><b>Green View</b><small>Trading Ltd · Biocos</small></div>
         </Link>
@@ -35,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="foot"><span style={{ flex: 1 }}>{user.name}</span>{langForm}{outForm}</div>
       </aside>
       <div className="content">
-        <header className="mobile-head">
+        <header className="mobile-head" dir="ltr">
           <Link href="/" className="logo-link" title="Open website"><img src="/logo-v3.png" alt="Green View Trading Ltd – open website" /></Link>
           <span className="t"><b>Green View</b><small>Trading Ltd · Biocos</small></span>
         </header>

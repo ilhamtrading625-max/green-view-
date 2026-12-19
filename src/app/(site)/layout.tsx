@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { locale } from '@/lib/server/context.ts';
-import { t } from '@/lib/i18n.ts';
+import { isRtl, t } from '@/lib/i18n.ts';
 import { LangSwitch } from '../lang-switch.tsx';
 import { company, waLink } from './site-data.ts';
 import { SiteNav } from './site-nav.tsx';
@@ -13,7 +13,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const wa = waLink(c.whatsapp, 'Assalam-o-Alaikum, I would like to know about Biocos products.');
   return (
     <div className="site">
-      <header className="site-head">
+      <header className="site-head" dir="ltr">
         <Link href="/" className="site-brand">
           <img src="/logo-v3.png" alt="" width={64} height={64} />
           <span><b>Green View</b><small>Trading Ltd</small></span>
@@ -27,7 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           { href: '/catalogue', label: t(loc, 'Products'), icon: 'products' },
           { href: '/about', label: t(loc, 'About'), icon: 'about' },
           { href: '/contact', label: t(loc, 'Contact'), icon: 'contact' },
-        ]} lang={loc} />
+        ]} lang={loc} dir={isRtl(loc) ? 'rtl' : 'ltr'} />
       </header>
       <main>{children}</main>
       <footer className="site-foot">

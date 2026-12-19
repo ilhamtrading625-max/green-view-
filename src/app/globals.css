@@ -633,3 +633,7 @@ a:hover { color: #161616; }
 .menu-tile.soon .mt-ic { background: #ece7da; color: #9a927e; box-shadow: none; }
 .menu-tile.soon b { color: #8c8574; }
 .mt-soon { font-size: 11px; font-weight: 700; color: #6b5a1c; background: #fdf3c2; border-radius: 99px; padding: 2px 10px; }
+
+/* Headers keep their English layout and font in every language */
+.mobile-head, .site-head, .side .brand { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.5; }
+.site-head .site-nav[dir='rtl'], .site-head .lang-list { font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, sans-serif; }
