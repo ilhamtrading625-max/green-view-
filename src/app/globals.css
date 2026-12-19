@@ -621,3 +621,15 @@ a { color: #6b5200; }
 a:hover { color: #161616; }
 .s-btn { background: #161616; color: var(--yellow); }
 .s-btn:hover { background: #000; color: var(--yellow); }
+
+/* More page: black and gold module tiles */
+.menu-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 128px; padding: 18px 10px 16px; border-radius: 20px; background: #fff; border: 1.5px solid #efe3b0; color: #161616; text-decoration: none; text-align: center; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,.05); transition: transform .12s, box-shadow .12s, border-color .12s; }
+.menu-tile::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #161616, var(--yellow)); }
+.menu-tile:hover { color: #161616; border-color: var(--yellow); box-shadow: 0 8px 20px rgba(0,0,0,.10); transform: translateY(-1px); }
+.menu-tile b { font-size: 14px; font-weight: 800; }
+.mt-ic { width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: #161616; color: var(--yellow); box-shadow: 0 4px 10px rgba(0,0,0,.18); }
+.menu-tile.soon { background: #faf8f2; border: 1.5px dashed #ddd3b6; box-shadow: none; pointer-events: none; }
+.menu-tile.soon::before { background: #e8e2d2; }
+.menu-tile.soon .mt-ic { background: #ece7da; color: #9a927e; box-shadow: none; }
+.menu-tile.soon b { color: #8c8574; }
+.mt-soon { font-size: 11px; font-weight: 700; color: #6b5a1c; background: #fdf3c2; border-radius: 99px; padding: 2px 10px; }

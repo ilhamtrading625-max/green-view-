@@ -17,10 +17,10 @@ export default async function MenuPage() {
       <h1>{t(loc, 'Menu')}</h1>
       <div className="pills">
         {items.map(([label, href, , ready, icon]) => (
-          <Link key={href} href={href} className="pill" style={{ textDecoration: 'none', color: 'var(--ink)', opacity: ready ? 1 : 0.45, pointerEvents: ready ? 'auto' : 'none', alignItems: 'center', gap: 8, padding: 16 }}>
-            <span style={{ color: 'var(--gold)' }}><Icon name={icon} size={24} /></span>
-            <b style={{ fontSize: 13, textAlign: 'center' }}>{t(loc, label)}</b>
-            {!ready && <span className="note">{t(loc, 'Coming soon')}</span>}
+          <Link key={href} href={href} className={`menu-tile ${ready ? '' : 'soon'}`} aria-disabled={!ready} tabIndex={ready ? undefined : -1}>
+            <span className="mt-ic"><Icon name={icon} size={24} /></span>
+            <b>{t(loc, label)}</b>
+            {!ready && <span className="mt-soon">{t(loc, 'Coming soon')}</span>}
           </Link>
         ))}
       </div>
