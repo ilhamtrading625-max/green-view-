@@ -78,17 +78,17 @@ export default async function Dashboard() {
       </section>
 
       <div className="tiles">
-        {seeMoney && tile(I.box, '', t(loc, 'Stock value'), amt(f.stockValue), undefined, '/products')}
-        {seeMoney && tile(I.cash, '', t(loc, 'Cash and bank'), amt(f.cashBank))}
+        {seeMoney && tile(I.box, '', t(loc, 'Stock value'), amt(f.stockValue), undefined, '/dashboard/stock')}
+        {seeMoney && tile(I.cash, '', t(loc, 'Cash and bank'), amt(f.cashBank), undefined, '/dashboard/cash')}
         {seeMoney && tile(I.people, 'amber', t(loc, 'Distributor accounts'), amt(Math.abs(f.distributorNet)),
-          f.distributorNet < 0 ? t(loc, 'advance held') : f.distributorNet > 0 ? t(loc, 'owed to us') : undefined)}
+          f.distributorNet < 0 ? t(loc, 'advance held') : f.distributorNet > 0 ? t(loc, 'owed to us') : undefined, '/dashboard/distributors')}
         {seeMoney && biocos && biocos.currency !== 'AFN'
           ? tile(I.factory, 'red', t(loc, 'Payable to Biocos'), `PKR ${amt(biocos.owedFc, false).replace(/\.00$/, '')}`,
               biocos.owedBaseToday !== null ? `≈ ${amt(biocos.owedBaseToday).replace(/\.00$/, '')} ${t(loc, "at today's rate")}` : t(loc, 'Enter a PKR rate to see AFN'), '/biocos')
           : seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(f.supplierPayable), undefined, '/biocos')}
-        {seeMoney && tile(I.user, '', t(loc, 'Customers owe'), amt(f.customerReceivable))}
-        {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), amt(f.grossProfitMonth), t(loc, 'this month'))}
-        {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), amt(f.expensesMonth))}
+        {seeMoney && tile(I.user, '', t(loc, 'Customers owe'), amt(f.customerReceivable), undefined, '/customers')}
+        {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), amt(f.grossProfitMonth), t(loc, 'this month'), '/dashboard/profit')}
+        {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), amt(f.expensesMonth), undefined, '/dashboard/expenses')}
       </div>
 
       <div className="section-head"><h2>{t(loc, 'Needs attention')}</h2></div>

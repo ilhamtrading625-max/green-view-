@@ -82,3 +82,73 @@ export async function dashboardFigures(db: Db) {
     grossProfitMonth: salesMonth - cogsMonth,
   };
 }
+
+// ───────── Details behind each dashboard tile ─────────
+
+export interface LedgerLine { date: string; entryNo: string; memo: string; account: string; debit: number; credit: number; balance: number; reversed: boolean }
+
+/** Every posted line on the given accounts (oldest first) with a running balance (debit − credit). */
+export async function accountLines(db: Db, codes: string[], from?: string, to?: string): Promise<LedgerLine[]> {
+  const where = [`a.code IN (${codes.map(() => '?').join(',')})`];
+  const params: string[] = [...codes];
+  if (from) { where.push('e.entry_date >= ?'); params.push(from); }
+  if (to) { where.push('e.entry_date <= ?'); params.push(to); }
+  const rows = await db.all<{ d: string; no: string; memo: string; descr: string | null; acc: string; dr: string; cr: string; status: string }>(
+    `SELECT e.entry_date AS d, e.entry_no AS no, e.memo, l.description AS descr, a.name AS acc, l.debit AS dr, l.credit AS cr, e.status
+       FROM journal_lines l JOIN journal_entries e ON e.id = l.journal_entry_id JOIN accounts a ON a.id = l.account_id
+      WHERE ${where.join(' AND ')} ORDER BY e.entry_date, e.id, l.id`, params);
+  let run = 0;
+  return rows.map((r) => {
+    run += toPaisa(r.dr) - toPaisa(r.cr);
+    return { date: String(r.d).slice(0, 10), entryNo: r.no, memo: r.descr || r.memo, account: r.acc, debit: Number(r.dr), credit: Number(r.cr), balance: fromPaisa(run), reversed: r.status === 'reversed' };
+  });
+}
+
+/** Stock by product: pieces and value at cost in the main, branch and transit stores. */
+export async function stockByProduct(db: Db): Promise<Array<{ id: number; name: string; sku: string; qty: number; value: number }>> {
+  const rows = await db.all<{ id: number; name: string; sku: string; q: string | null; v: string | null }>(
+    `SELECT p.id, p.name, p.sku, SUM(sb.quantity) AS q, SUM(sb.quantity * b.unit_cost) AS v
+       FROM stock_balances sb JOIN batches b ON b.id = sb.batch_id JOIN warehouses w ON w.id = sb.warehouse_id JOIN products p ON p.id = sb.product_id
+      WHERE w.kind IN ('main','branch','transit') GROUP BY p.id, p.name, p.sku`);
+  return rows.map((r) => ({ id: r.id, name: r.name, sku: r.sku, qty: Number(r.q ?? 0), value: Math.round(Number(r.v ?? 0) * 100) / 100 }))
+    .filter((r) => r.qty !== 0).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name));
+}
+
+/** Each distributor's balance: positive = owes us, negative = advance held by us. */
+export async function distributorBalances(db: Db): Promise<Array<{ id: number; name: string; phone: string | null; balance: number }>> {
+  const rows = await db.all<{ id: number; name: string; business_name: string | null; phone: string | null; dr: string | null; cr: string | null }>(
+    `SELECT d.id, d.name, d.business_name, d.phone, b.dr, b.cr FROM distributors d
+       LEFT JOIN (SELECT party_id, SUM(debit) AS dr, SUM(credit) AS cr FROM journal_lines WHERE party_type = 'distributor' GROUP BY party_id) b ON b.party_id = d.id`);
+  return rows.map((r) => ({ id: r.id, name: r.business_name || r.name, phone: r.phone, balance: fromPaisa(toPaisa(r.dr) - toPaisa(r.cr)) }))
+    .sort((a, b) => b.balance - a.balance);
+}
+
+/** Sales, cost of goods and gross profit for each of the last `months` months (newest first). */
+export async function profitByMonth(db: Db, months = 6, today = todayLocal()) {
+  const out: Array<{ month: string; sales: number; cogs: number; gross: number }> = [];
+  for (let i = 0; i < months; i++) {
+    const d = new Date(today.slice(0, 8) + '01T00:00:00Z');
+    d.setUTCMonth(d.getUTCMonth() - i);
+    const start = d.toISOString().slice(0, 10);
+    const endD = new Date(d); endD.setUTCMonth(endD.getUTCMonth() + 1); endD.setUTCDate(0);
+    const end = i === 0 ? today : endD.toISOString().slice(0, 10);
+    const sales = -(await movement(db, SALES_CODES, start, end));
+    const cogs = await movement(db, [ACC.cogs], start, end);
+    out.push({ month: start.slice(0, 7), sales, cogs, gross: fromPaisa(toPaisa(sales) - toPaisa(cogs)) });
+  }
+  return out;
+}
+
+/** Expense totals by account for a period, biggest first. */
+export async function expensesByAccount(db: Db, from: string, to: string): Promise<Array<{ code: string; name: string; amount: number }>> {
+  const rows = await db.all<{ code: string; name: string; dr: string | null; cr: string | null }>(
+    `SELECT a.code, a.name, SUM(l.debit) AS dr, SUM(l.credit) AS cr FROM journal_lines l
+       JOIN journal_entries e ON e.id = l.journal_entry_id JOIN accounts a ON a.id = l.account_id
+      WHERE a.type = 'expense' AND a.is_group = 0 AND a.code >= '6000' AND e.entry_date BETWEEN ? AND ?
+      GROUP BY a.code, a.name`, [from, to]);
+  return rows.map((r) => ({ code: r.code, name: r.name, amount: fromPaisa(toPaisa(r.dr) - toPaisa(r.cr)) })).filter((r) => r.amount !== 0).sort((a, b) => b.amount - a.amount);
+}
+
+export async function expenseCodes(db: Db): Promise<string[]> {
+  return (await db.all<{ code: string }>("SELECT code FROM accounts WHERE type = 'expense' AND is_group = 0 AND code >= '6000'")).map((r) => r.code);
+}

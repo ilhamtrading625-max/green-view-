@@ -380,3 +380,24 @@ test('a failure in the middle of a transaction leaves no partial stock or ledger
   assert.equal(await onHand(db, p, main), 0);
   assert.equal(Number((await db.one<{ n: number }>('SELECT COUNT(*) AS n FROM stock_movements'))!.n), 0);
 });
+
+test('dashboard details: stock by product, cash lines with running balance', async () => {
+  const { sqliteWithSchema } = await import('../src/lib/db/sqlite.ts');
+  const { seed } = await import('../src/lib/core/seed.ts');
+  const { createUser } = await import('../src/lib/core/auth.ts');
+  const { postJournal } = await import('../src/lib/core/ledger.ts');
+  const { accountLines, stockByProduct, distributorBalances, profitByMonth, expensesByAccount } = await import('../src/lib/core/dashboard.ts');
+  const db = sqliteWithSchema();
+  await seed(db);
+  const uid = await createUser(db, { name: 'O', email: 'o@gv.af', password: 'Owner#2026pass', user_type: 'owner' });
+  await postJournal(db, { date: '2026-12-01', memo: 'Capital in', sourceType: 'manual', sourceId: 1, userId: uid, lines: [{ account: '1100', debit: 500 }, { account: '3100', credit: 500 }] });
+  await postJournal(db, { date: '2026-12-02', memo: 'Rent', sourceType: 'manual', sourceId: 2, userId: uid, lines: [{ account: '6120', debit: 200 }, { account: '1100', credit: 200 }] });
+  const lines = await accountLines(db, ['1100', '1110']);
+  assert.equal(lines.length, 2);
+  assert.equal(lines[1].balance, 300);
+  assert.deepEqual(await stockByProduct(db), []);
+  assert.deepEqual(await distributorBalances(db), []);
+  assert.equal((await profitByMonth(db, 2, '2026-12-19')).length, 2);
+  const ex = await expensesByAccount(db, '2026-12-01', '2026-12-31');
+  assert.equal(ex[0].amount, 200);
+});

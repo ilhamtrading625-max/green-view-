@@ -334,6 +334,7 @@ const fa: Record<string, string> = {
   'Biocos is a trademark of its owner.': 'Biocos نشان تجاری مالک آن است.',
   More: 'بیشتر',
   Menu: 'منو',
+  'No distributors yet.': 'هنوز توزیع‌کننده‌ای نیست.',
   'All users': 'همه کاربران',
   'Filter': 'فیلتر',
   'Time (Kabul)': 'زمان (کابل)',
@@ -780,6 +781,7 @@ const ps: Record<string, string> = {
   'Welcome,': 'ښه راغلاست،',
   'Your stock, orders and account statement will appear here.': 'ستاسو موجودي، فرمایشونه او د حساب صورت حساب به دلته ښکاره شي.',
   'Full access': 'بشپړ لاسرسی',
+  'No distributors yet.': 'لا تر اوسه ویشونکی نشته.',
   January: 'جنوري', February: 'فبروري', March: 'مارچ', April: 'اپرېل', May: 'می', June: 'جون',
   July: 'جولای', August: 'اګست', September: 'سپتمبر', October: 'اکتوبر', November: 'نومبر', December: 'ډسمبر',
 };
