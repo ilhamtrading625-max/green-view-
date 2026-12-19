@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 // App-like behaviour on phones: no pinch zoom, content fills the screen edges.
 export const viewport: Viewport = {
-  themeColor: '#006d33',
+  themeColor: '#161616',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,

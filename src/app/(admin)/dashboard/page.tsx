@@ -93,7 +93,7 @@ export default async function Dashboard() {
 
       <div className="section-head"><h2>{t(loc, 'Needs attention')}</h2></div>
       <div className="list">
-        {items.length === 0 && <div className="item"><span className="dot" style={{ background: '#006d33' }} /><span>{t(loc, 'All clear: no low stock, expiring batches or waiting orders.')}</span></div>}
+        {items.length === 0 && <div className="item"><span className="dot" style={{ background: '#161616' }} /><span>{t(loc, 'All clear: no low stock, expiring batches or waiting orders.')}</span></div>}
         {items.map(([color, text, action]) => (
           <div className="item" key={text}><span className="dot" style={{ background: color }} /><span>{text}</span><span className="muted">{action}</span></div>
         ))}

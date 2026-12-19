@@ -35,7 +35,7 @@ export default async function Inquiries() {
           try { product = r.items ? (JSON.parse(r.items) as string[]).join(', ') : ''; } catch { product = ''; }
           return (
             <div className="item" key={r.id} style={{ alignItems: 'flex-start' }}>
-              <span className="dot" style={{ background: r.status === 'new' ? '#d97706' : '#9aa69f', marginTop: 6 }} />
+              <span className="dot" style={{ background: r.status === 'new' ? '#d97706' : '#a39e93', marginTop: 6 }} />
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <b>{r.name} <span className="muted" style={{ fontWeight: 400 }}>· {r.city ?? ''}</span></b>
                 <span className="money">{r.phone}</span>
