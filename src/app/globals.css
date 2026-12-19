@@ -760,3 +760,5 @@ a:hover { color: #161616; }
 /* Greeting removed: the dark band under the header is only the backdrop for the sales card */
 .welcome:empty { padding-top: 0; min-height: 0; }
 @media (max-width: 860px) { .welcome:empty { padding-top: 4px; } }
+/* Website header on phones: a taller black band around the logo */
+@media (max-width: 600px) { .site-head { padding-top: calc(18px + env(safe-area-inset-top)); padding-bottom: 22px; } }
