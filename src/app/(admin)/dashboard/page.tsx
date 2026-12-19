@@ -90,8 +90,8 @@ export default async function Dashboard() {
         {seeMoney && tile(I.people, 'amber', t(loc, 'Distributor accounts'), amt(Math.abs(f.distributorNet)),
           f.distributorNet < 0 ? t(loc, 'advance held') : f.distributorNet > 0 ? t(loc, 'owed to us') : undefined, '/dashboard/distributors')}
         {seeMoney && biocos && biocos.currency !== 'AFN'
-          ? tile(I.factory, 'red', t(loc, 'Payable to Biocos'), `PKR ${amt(biocos.owedFc, false).replace(/\.00$/, '')}`,
-              biocos.owedBaseToday !== null ? `≈ ${amt(biocos.owedBaseToday).replace(/\.00$/, '')} ${t(loc, "at today's rate")}` : t(loc, 'Enter a PKR rate to see AFN'), '/biocos')
+          ? tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(biocos.owedBaseToday ?? biocos.owedBase),
+              `PKR ${amt(biocos.owedFc, false)}${biocos.owedBaseToday !== null ? ` · ${t(loc, "at today's rate")}` : ''}`, '/biocos')
           : seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(f.supplierPayable), undefined, '/biocos')}
         {seeMoney && tile(I.user, '', t(loc, 'Customers owe'), amt(f.customerReceivable), undefined, '/customers')}
         {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), amt(f.grossProfitMonth), t(loc, 'this month'), '/dashboard/profit')}
