@@ -764,3 +764,4 @@ a:hover { color: #161616; }
 @media (max-width: 600px) { .site-head { padding-top: calc(18px + env(safe-area-inset-top)); padding-bottom: 22px; } }
 /* Website header: gold line at the top too, matching the one at the bottom */
 .site-head { border-top: 2px solid #b8960a; }
+@media (max-width: 600px) { .site-head { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 28px; } }
