@@ -15,7 +15,7 @@ export default async function CustomerLogin() {
   return (
     <main className="auth">
       <div className="card">
-        <Link href="/" aria-label={t(loc, 'Back to website')}><img className="logo" src="/logo-v3.png" alt="Green View Trading Ltd" /></Link>
+        <Link href="/" aria-label={t(loc, 'Back to website')}><img className="logo" src="/logo-v4.png" alt="Green View Trading Ltd" /></Link>
         <div className="brand-t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></div>
         <h1>{t(loc, 'Customer login')}</h1>
         <p style={{ textAlign: 'center' }}>{t(loc, 'Customer accounts are being set up. Soon you will see your orders, payments and balance here.')}</p>

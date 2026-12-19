@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: p.name,
     description: (p.description ?? `${p.name} by Biocos Cosmetics, available from Green View Trading Ltd.`).slice(0, 160),
-    openGraph: { title: p.name, images: p.image ? [p.image] : ['/logo-512-v3.png'] },
+    openGraph: { title: p.name, images: p.image ? [p.image] : ['/logo-512-v4.png'] },
   };
 }
 
