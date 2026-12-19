@@ -36,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
       <div className="content">
         <header className="mobile-head" dir="ltr">
-          <Link href="/" className="logo-link" title="Open website"><img src="/logo-v4.png" alt="Green View Trading Ltd – open website" /></Link>
+          <Link href="/" className="logo-link" title="Open website"><img className="logo-flat" src="/logo-flat-v1.png" alt="Green View Trading Ltd – open website" /></Link>
           <span className="t"><b>Green View</b><small>Trading Ltd · Biocos</small></span>
         </header>
         <main className="main">{children}</main>

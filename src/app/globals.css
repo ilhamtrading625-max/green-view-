@@ -720,3 +720,12 @@ a:hover { color: #161616; }
 .sq-q b { font-size: 17px; font-weight: 800; }
 .sq-q .sq-tag { margin-top: 2px; }
 .sq-bar { height: 16px; align-self: center; }
+
+/* Admin header on phones: frameless gold logo (no circle), a bit bigger */
+.mobile-head img.logo-flat { width: 118px; height: auto; border: 0; border-radius: 0; box-shadow: none; background: none; }
+@media (max-width: 860px) {
+  .mobile-head .logo-link:has(.logo-flat) { margin-inline-start: -4px; align-self: flex-start; margin-top: -10px; }
+}
+@media (max-width: 860px) {
+  .mobile-head .t { margin-top: 22px; margin-inline-end: 14px; }
+}
