@@ -38,7 +38,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               <p>{t(loc, 'Genuine Biocos cosmetics for shops, retailers and distributors across Afghanistan.')}</p>
             </div>
             <div className="s-hlogos">
-              <img src="/logo-v2.png" alt="Green View Trading Ltd" width={72} height={72} className="s-hlogo-gv" />
+              <img src="/logo-v3.png" alt="Green View Trading Ltd" width={72} height={72} className="s-hlogo-gv" />
               <img src="/biocos-logo.png" alt="Biocos Cosmetics" width={96} height={45} className="s-hlogo-bc" />
             </div>
           </div>

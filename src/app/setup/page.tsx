@@ -10,7 +10,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   return (
     <main className="auth">
       <div className="card" style={{ maxWidth: 480 }}>
-        <img className="logo" src="/logo-v2.png" alt="Green View Trading Ltd" />
+        <img className="logo" src="/logo-v3.png" alt="Green View Trading Ltd" />
         <div className="brand-t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></div>
         <h1>First-time setup</h1>
         <p className="muted">

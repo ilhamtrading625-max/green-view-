@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <div className="site">
       <header className="site-head">
         <Link href="/" className="site-brand">
-          <img src="/logo-v2.png" alt="" width={64} height={64} />
+          <img src="/logo-v3.png" alt="" width={64} height={64} />
           <span><b>Green View</b><small>Trading Ltd</small></span>
         </Link>
         <div className="site-actions">
@@ -33,7 +33,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <footer className="site-foot">
         <div className="sf-in">
           <div className="sf-brand">
-            <img src="/logo-v2.png" alt="" width={56} height={56} />
+            <img src="/logo-v3.png" alt="" width={56} height={56} />
             <div><b>{c.name}</b><span>{t(loc, c.tagline)}</span></div>
             <img src="/biocos-logo.png" alt="Biocos Cosmetics" className="sf-biocos" width={86} height={40} />
           </div>
