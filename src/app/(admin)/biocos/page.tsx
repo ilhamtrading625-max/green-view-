@@ -113,7 +113,7 @@ export default async function Biocos({ searchParams }: { searchParams: Promise<{
     return `/biocos${qs ? `?${qs}` : ''}${form ? `#${form}` : ''}`;
   };
   const live = st.filter((r) => !r.memo.startsWith('Opening balance'));
-  const TITLE: Record<string, string> = { invoice: t(loc, 'Purchase'), receipt: t(loc, 'Payment received by Biocos'), credit_note: t(loc, 'Credit note'), credit_adjustment: t(loc, 'Credit adjustment') };
+  const TITLE: Record<string, string> = { invoice: t(loc, 'Purchase'), receipt: t(loc, 'Payment sent to Biocos'), credit_note: t(loc, 'Credit note'), credit_adjustment: t(loc, 'Credit adjustment') };
 
   return (
     <div className="bx">
