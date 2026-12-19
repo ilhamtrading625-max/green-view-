@@ -62,9 +62,7 @@ export default async function Dashboard() {
 
   return (
     <>
-      <section className="welcome">
-        <span>{t(loc, 'Assalam-o-Alaikum')}</span>
-      </section>
+      <section className="welcome" aria-hidden="true" />
 
       <section className="hero" aria-label={t(loc, 'Sales this month')}>
         <div className="row">

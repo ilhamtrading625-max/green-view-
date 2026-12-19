@@ -757,3 +757,6 @@ a:hover { color: #161616; }
   .mobile-head .logo-link:has(.logo-flat) { margin: 0 auto; align-self: center; }
   .mobile-head img.logo-flat { width: 132px; }
 }
+/* Greeting removed: the dark band under the header is only the backdrop for the sales card */
+.welcome:empty { padding-top: 0; min-height: 0; }
+@media (max-width: 860px) { .welcome:empty { padding-top: 4px; } }
