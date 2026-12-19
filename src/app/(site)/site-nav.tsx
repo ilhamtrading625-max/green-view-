@@ -2,6 +2,8 @@
 // Website menu: a bar fixed at the bottom of the screen on phones, inline in the header on wide screens.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { LangSwitch } from '../lang-switch.tsx';
+import type { Locale } from '@/lib/i18n.ts';
 
 const ICONS: Record<string, React.ReactNode> = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
@@ -10,7 +12,7 @@ const ICONS: Record<string, React.ReactNode> = {
   contact: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />,
 };
 
-export function SiteNav({ items }: { items: Array<{ href: string; label: string; icon: string }> }) {
+export function SiteNav({ items, lang }: { items: Array<{ href: string; label: string; icon: string }>; lang: Locale }) {
   const path = usePathname() ?? '/';
   return (
     <nav className="site-nav" aria-label="Website">
@@ -23,6 +25,7 @@ export function SiteNav({ items }: { items: Array<{ href: string; label: string;
           </Link>
         );
       })}
+      <div className="site-nav-lang"><LangSwitch current={lang} className="nav-lang" /></div>
     </nav>
   );
 }

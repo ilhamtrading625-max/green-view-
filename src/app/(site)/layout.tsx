@@ -27,7 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           { href: '/catalogue', label: t(loc, 'Products'), icon: 'products' },
           { href: '/about', label: t(loc, 'About'), icon: 'about' },
           { href: '/contact', label: t(loc, 'Contact'), icon: 'contact' },
-        ]} />
+        ]} lang={loc} />
       </header>
       <main>{children}</main>
       <footer className="site-foot">
@@ -67,6 +67,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/catalogue">{t(loc, 'Products')}</Link>
             <Link href="/about">{t(loc, 'About us')}</Link>
             <Link href="/contact">{t(loc, 'Contact')}</Link>
+            <Link href="/login">{t(loc, 'Login')}</Link>
           </nav>
           <p className="site-copy">© {new Date().getFullYear()} {c.name}. {t(loc, 'Biocos is a trademark of its owner.')}</p>
         </div>
