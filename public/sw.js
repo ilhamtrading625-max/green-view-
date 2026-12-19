@@ -7,11 +7,11 @@ img{width:96px;height:96px;border-radius:50%;border:4px solid #fff}button{margin
 <button onclick="location.reload()">Try again</button></div></body></html>`;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open('gv-shell-v5').then((c) => c.addAll(['/logo-v4.png'])).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open('gv-shell-v6').then((c) => c.addAll(['/logo-v4.png'])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== 'gv-shell-v5').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== 'gv-shell-v6').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {

@@ -11,14 +11,14 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#161616',
+    background_color: '#000000',
     theme_color: '#161616',
     lang: 'en',
     categories: ['business', 'finance', 'productivity'],
     icons: [
-      { src: '/icon-192-v5.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/icon-512-v5.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/icon-maskable-512-v5.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/icon-192-v6.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512-v6.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icon-maskable-512-v6.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
 }
