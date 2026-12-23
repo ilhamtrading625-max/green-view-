@@ -33,7 +33,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <footer className="site-foot">
         <div className="sf-in">
           <div className="sf-brand">
-            <img src="/logo-v4.png" alt="" width={56} height={56} />
+            <img src="/logo-v5.png" alt="" width={56} height={56} />
             <div><b className="sf-name">{c.name}</b><span>{t(loc, c.tagline)}</span></div>
             <img src="/biocos-logo.png" alt="Biocos Cosmetics" className="sf-biocos" width={86} height={40} />
           </div>

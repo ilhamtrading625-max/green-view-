@@ -9,7 +9,7 @@ export default async function NoAccess() {
   return (
     <main className="auth">
       <div className="card">
-        <img className="logo" src="/logo-v4.png" alt="" />
+        <img className="logo" src="/logo-v5.png" alt="" />
         <div className="brand-t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></div>
         <h1>{t(loc, 'Access denied')}</h1>
         <p>{t(loc, 'You do not have permission for that page. Ask the owner if you need access.')}</p>

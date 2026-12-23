@@ -8,14 +8,14 @@ export const metadata: Metadata = {
   title: { default: 'Green View Trading Ltd', template: '%s · Green View' },
   description: 'Authorised distributor of Biocos Cosmetics in Afghanistan',
   applicationName: 'Green View',
-  icons: { icon: '/favicon-v5.png', apple: '/apple-touch-icon-v6.png' },
+  icons: { icon: '/favicon-v6.png', apple: '/apple-touch-icon-v7.png' },
   appleWebApp: { capable: true, title: 'Green View', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
 };
 
 // App-like behaviour on phones: no pinch zoom, content fills the screen edges.
 export const viewport: Viewport = {
-  themeColor: '#161616',
+  themeColor: '#0E3B2C',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,

@@ -16,7 +16,7 @@ export default async function Portal() {
   return (
     <main className="auth">
       <div className="card">
-        <img className="logo" src="/logo-v4.png" alt="" />
+        <img className="logo" src="/logo-v5.png" alt="" />
         <div className="brand-t"><b>GREEN VIEW</b><small>TRADING LTD · BIOCOS</small></div>
         <h1>{dist?.business_name || dist?.name}</h1>
         <p>{t(loc, 'Welcome,')} {user.name}. {t(loc, 'Your stock, orders and account statement will appear here.')}</p>

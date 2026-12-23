@@ -28,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="shell">
       <aside className="side">
         <Link href="/" className="brand" title="Open website" dir="ltr">
-          <img src="/logo-v4.png" alt="Green View Trading Ltd – open website" />
+          <img src="/logo-v5.png" alt="Green View Trading Ltd – open website" />
           <div><b>Green View</b><small>Trading Ltd · Biocos</small></div>
         </Link>
         <SideNav items={items} />
