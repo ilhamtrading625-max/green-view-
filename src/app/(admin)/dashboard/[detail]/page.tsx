@@ -11,11 +11,11 @@ const A = (v: number) => amt(v, false).replace(/\.00$/, '');
 const TITLES: Record<string, string> = { stock: 'Stock in hand', cash: 'Cash and bank', distributors: 'Distributor accounts', profit: 'Gross profit', expenses: 'Expenses this month' };
 
 // What is behind each dashboard tile.
-export default async function TileDetail({ params }: { params: Promise<{ detail: string }> }) {
+export default async function TileDetail({ params, searchParams }: { params: Promise<{ detail: string }>; searchParams: Promise<{ ok?: string }> }) {
   const { detail } = await params;
+  const { ok } = await searchParams;
   if (!TITLES[detail]) notFound();
   const { user, perms } = await pageGuard(detail === 'profit' ? 'reports.profit' : 'accounts.view');
-  void user; void perms;
   const loc = await locale();
   const db = await dbReady();
   const today = todayLocal();
@@ -48,7 +48,13 @@ export default async function TileDetail({ params }: { params: Promise<{ detail:
     const cash = (await accountLines(db, [ACC.cash])).at(-1)?.balance ?? 0;
     const bank = (await accountLines(db, [ACC.bank])).at(-1)?.balance ?? 0;
     total = <><b className="money">AFN {A(cash + bank)}</b><small>{t(loc, 'Cash')} {A(cash)} · {t(loc, 'Bank')} {A(bank)}</small></>;
-    body = lines.length === 0 ? <p className="muted">{t(loc, 'No entries yet.')}</p> : [...lines].reverse().map((l, i) => <Line key={i} l={l} />);
+    const canImport = user.user_type === 'owner' || perms.has('imports.upload');
+    body = (
+      <>
+        {canImport && <Link className="btn secondary small" href="/cash-book" style={{ alignSelf: 'flex-start' }}>{t(loc, 'Import cash book')}</Link>}
+        {lines.length === 0 ? <p className="muted">{t(loc, 'No entries yet.')}</p> : [...lines].reverse().map((l, i) => <Line key={i} l={l} />)}
+      </>
+    );
   } else if (detail === 'distributors') {
     const rows = await distributorBalances(db);
     const owed = rows.reduce((s, r) => s + Math.max(0, r.balance), 0);
@@ -91,6 +97,7 @@ export default async function TileDetail({ params }: { params: Promise<{ detail:
         <h1>{t(loc, TITLES[detail])}</h1>
         <Link className="bx-rates" href="/dashboard">← {t(loc, 'Dashboard')}</Link>
       </div>
+      {ok && <div className="alert ok">{ok}</div>}
       <section className="bx-balance">{total}</section>
       <section className="bx-month">{body}</section>
     </div>
