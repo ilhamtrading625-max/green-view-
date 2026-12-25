@@ -108,6 +108,10 @@ export const CHART_OF_ACCOUNTS: AccountDef[] = [
   { code: '6170', name: 'Marketing', type: 'expense', parent: '6000' },
   { code: '6180', name: 'Money Transfer Charges (Hawala / Sarafi / Bank)', type: 'expense', parent: '6000' },
   { code: '6190', name: 'Miscellaneous Expenses', type: 'expense', parent: '6000' },
+  { code: '6200', name: 'Staff Meals', type: 'expense', parent: '6000' },
+  { code: '6210', name: 'Motorcycle Expenses', type: 'expense', parent: '6000' },
+  { code: '6220', name: 'Internet & Mobile', type: 'expense', parent: '6000' },
+  { code: '6230', name: 'Sponsorship', type: 'expense', parent: '6000' },
 ];
 
 /** Well-known account codes used by the posting engine. */
@@ -128,6 +132,10 @@ export const EXPENSE_CATEGORIES: Array<[string, string, string]> = [
   ['Electricity & Utilities', 'برق و خدمات', '6160'],
   ['Marketing', 'بازاریابی', '6170'],
   ['Money Transfer Charges', 'مصارف حواله و صرافی', '6180'],
+  ['Staff Meals', 'نان چاشت', '6200'],
+  ['Motorcycle Expenses', 'مصارف موتر سایکل', '6210'],
+  ['Internet & Mobile', 'انترنت و کریدت', '6220'],
+  ['Sponsorship', 'اسپانسر', '6230'],
   ['Miscellaneous', 'متفرقه', '6190'],
 ];
 

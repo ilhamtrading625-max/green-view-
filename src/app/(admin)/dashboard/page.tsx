@@ -94,7 +94,7 @@ export default async function Dashboard() {
           : seeMoney && tile(I.factory, 'red', t(loc, 'Payable to Biocos'), amt(f.supplierPayable), undefined, '/biocos')}
         {seeMoney && tile(I.user, '', t(loc, 'Customers owe'), amt(f.customerReceivable), undefined, '/customers')}
         {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), amt(f.grossProfitMonth), t(loc, 'this month'), '/dashboard/profit')}
-        {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), amt(f.expensesMonth), undefined, '/dashboard/expenses')}
+        {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), amt(f.expensesMonth), undefined, '/expenses')}
       </div>
 
       <div className="section-head"><h2>{t(loc, 'Needs attention')}</h2></div>
