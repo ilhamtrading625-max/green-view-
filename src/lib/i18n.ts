@@ -490,6 +490,16 @@ const fa: Record<string, string> = {
   'Packaging': 'بسته‌بندی',
   'Marketing': 'بازاریابی',
   'Money Transfer Charges (Hawala / Sarafi / Bank)': 'مصارف حواله و صرافی',
+  'Old system sales': 'فروشات سیستم قدیم',
+  'Upload the summary': 'خلاصه را بارگذاری کنید',
+  'Total sales': 'مجموع فروشات',
+  'products': 'جنس',
+  'average': 'اوسط',
+  'For reports only. These sales are already inside the opening balances, so they do not change the accounts.': 'فقط برای راپور. این فروشات در موجودی‌های اول شامل است و حساب را تغییر نمی‌دهد.',
+  'Nothing uploaded yet.': 'هنوز چیزی بارگذاری نشده.',
+  'Upload the product-wise sales summary from the old system (.csv). A new upload replaces the old one.': 'خلاصه فروشات جنس‌وار سیستم قدیم (.csv) را بارگذاری کنید. بارگذاری جدید جای قبلی را می‌گیرد.',
+  'Upload': 'بارگذاری',
+  'Saved.': 'ذخیره شد.',
 };
 
 const ps: Record<string, string> = {
@@ -978,6 +988,16 @@ const ps: Record<string, string> = {
   'Packaging': 'بسته بندي',
   'Marketing': 'بازارموندنه',
   'Money Transfer Charges (Hawala / Sarafi / Bank)': 'د حوالې او صرافۍ لګښت',
+  'Old system sales': 'د زاړه سیسټم خرڅلاو',
+  'Upload the summary': 'لنډیز پورته کړئ',
+  'Total sales': 'ټول خرڅلاو',
+  'products': 'توکي',
+  'average': 'اوسط',
+  'For reports only. These sales are already inside the opening balances, so they do not change the accounts.': 'یوازې د راپور لپاره. دا خرڅلاو په لومړنیو بیلانسونو کې شامل دی، حساب نه بدلوي.',
+  'Nothing uploaded yet.': 'تر اوسه هیڅ نه دی پورته شوی.',
+  'Upload the product-wise sales summary from the old system (.csv). A new upload replaces the old one.': 'د زاړه سیسټم د توکو له مخې د خرڅلاو لنډیز (.csv) پورته کړئ. نوی فایل د زاړه ځای نیسي.',
+  'Upload': 'پورته کول',
+  'Saved.': 'ثبت شو.',
 };
 
 export type Locale = 'en' | 'fa' | 'ps';

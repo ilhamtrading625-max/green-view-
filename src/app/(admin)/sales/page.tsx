@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { pageGuard, dbReady, locale } from '@/lib/server/context.ts';
 import { listSales } from '@/lib/core/sales.ts';
+import { salesHistory } from '@/lib/core/sales-history.ts';
 import { amt, todayLocal } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
 
@@ -14,7 +15,9 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const today = todayLocal();
   const when = sp.when === 'all' ? 'all' : sp.when === 'month' ? 'month' : 'today';
   const from = when === 'today' ? today : when === 'month' ? today.slice(0, 8) + '01' : undefined;
-  const rows = await listSales(await dbReady(), user, { q: sp.q, from });
+  const db = await dbReady();
+  const rows = await listSales(db, user, { q: sp.q, from });
+  const hist = await salesHistory(db);
   const sum = rows.reduce((s, r) => s + r.total, 0);
   const canCreate = user.user_type === 'owner' || perms.has('sales.create');
   const href = (w: string) => `/sales?${new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), when: w })}`;
@@ -26,6 +29,10 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         <b className="money">AFN {A(sum)}</b>
         <small>{rows.length} {t(loc, 'bills')}</small>
       </section>
+      <Link className="bx-row sx-hist" href="/sales/history">
+        <div><b>{t(loc, 'Old system sales')}</b><span dir="ltr">{hist ? hist.period : t(loc, 'Upload the summary')}</span></div>
+        <b className="money">{hist ? `AFN ${A(hist.total)}` : '→'}</b>
+      </Link>
       {canCreate && <Link className="btn" href="/sales/new" style={{ textAlign: 'center' }}>+ {t(loc, 'New sale')}</Link>}
       <div className="sx-tabs">
         {(['today', 'month', 'all'] as const).map((w) => <Link key={w} className={when === w ? "on" : ""} href={href(w)}>{t(loc, w === 'today' ? 'Today' : w === 'month' ? 'This month' : 'All')}</Link>)}

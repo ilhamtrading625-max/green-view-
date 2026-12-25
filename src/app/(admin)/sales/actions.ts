@@ -1,6 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { createReturn, createSale } from '@/lib/core/sales.ts';
+import { saveSalesHistory } from '@/lib/core/sales-history.ts';
 import { BusinessError, todayLocal } from '@/lib/core/util.ts';
 import { currentUser, dbReady } from '@/lib/server/context.ts';
 
@@ -34,4 +35,18 @@ export async function saveReturn(form: FormData): Promise<void> {
     throw e;
   }
   redirect(`/sales/${saleId}?returned=1`);
+}
+
+export async function uploadSalesHistory(form: FormData): Promise<void> {
+  const user = await currentUser();
+  try {
+    if (!user) throw new BusinessError('unauthenticated', 'Please sign in.');
+    const f = form.get('file');
+    if (!f || typeof f === 'string' || f.size === 0) throw new BusinessError('required', 'Choose the file (.csv).');
+    await saveSalesHistory(await dbReady(), user, f.name, new Uint8Array(await f.arrayBuffer()));
+  } catch (e) {
+    if (e instanceof BusinessError) redirect(`/sales/history?error=${encodeURIComponent(e.message)}`);
+    throw e;
+  }
+  redirect('/sales/history?ok=1');
 }

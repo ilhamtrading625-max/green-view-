@@ -862,3 +862,4 @@ a:hover { color: #0E3B2C; }
   .bill { box-shadow: none !important; border: 0 !important; }
 }
 .sale-form input { width: 100%; box-sizing: border-box; min-width: 0; }
+.sx-hist { background: #fff; border-radius: 18px; padding: 14px 16px !important; box-shadow: 0 4px 14px rgba(14,59,44,.08); text-decoration: none; color: inherit; border-inline-start: 5px solid var(--yellow); }
