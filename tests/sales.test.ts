@@ -75,3 +75,22 @@ test('expenses: daily entry posts to its head and the list shows it', async () =
   assert.equal(lines.length, 1);
   assert.equal(lines[0].amount, 350);
 });
+
+test('business summary: month figures and position', async () => {
+  const { db, owner, pid } = await setup();
+  const { businessSummary } = await import('../src/lib/core/dashboard.ts');
+  await createSale(db, owner, { date: '2026-12-10', items: [{ productId: pid, qty: 2, price: 100 }], paid: 200 });
+  const meals = (await expenseCategories(db)).find((c) => c.code === '6200')!;
+  await addExpense(db, owner, { date: '2026-12-11', categoryId: meals.id, amount: 30, description: 'lunch' });
+  const s = await businessSummary(db, null, '2026-12-26');
+  assert.equal(s.thisMonth.sales, 200);
+  assert.equal(s.thisMonth.cogs, 80);
+  assert.equal(s.thisMonth.expenses, 30);
+  assert.equal(s.thisMonth.net, 90);
+  assert.equal(s.lastToDate.sales, 0);
+  assert.equal(s.period.sameDay, '2026-11-26');
+  assert.equal(s.months.length, 6);
+  assert.equal(s.position.cash, 170);
+  assert.equal(s.position.stock, 620);
+  assert.equal(s.position.worth, s.position.have - s.position.owe);
+});

@@ -500,6 +500,21 @@ const fa: Record<string, string> = {
   'Upload the product-wise sales summary from the old system (.csv). A new upload replaces the old one.': 'خلاصه فروشات جنس‌وار سیستم قدیم (.csv) را بارگذاری کنید. بارگذاری جدید جای قبلی را می‌گیرد.',
   'Upload': 'بارگذاری',
   'Saved.': 'ذخیره شد.',
+  'Business summary': 'خلاصه کاروبار',
+  'same days': 'همین روزها',
+  'Change': 'تغییر',
+  'Net profit': 'مفاد خالص',
+  'Collected from customers': 'دریافت از مشتریان',
+  'Last month full': 'تمام ماه گذشته',
+  'Where the business stands today': 'وضعیت کاروبار امروز',
+  'What we have': 'آنچه داریم',
+  'What we owe': 'آنچه بدهکاریم',
+  'Distributors owe': 'طلب از توزیع‌کنندگان',
+  'Distributor advances': 'پیش‌پرداخت توزیع‌کنندگان',
+  'Business worth (have − owe)': 'ارزش کاروبار (دارایی − بدهی)',
+  'Last 6 months': '۶ ماه گذشته',
+  'Month': 'ماه',
+  'Profit counts the cost of goods only for bills made in this system; cash sales from the old cash book have no cost, so their profit looks higher.': 'مفاد قیمت خرید را فقط برای بل‌های این سیستم حساب می‌کند؛ فروش نقدی دفتر قدیم قیمت خرید ندارد، پس مفادش بیشتر دیده می‌شود.',
 };
 
 const ps: Record<string, string> = {
@@ -998,6 +1013,21 @@ const ps: Record<string, string> = {
   'Upload the product-wise sales summary from the old system (.csv). A new upload replaces the old one.': 'د زاړه سیسټم د توکو له مخې د خرڅلاو لنډیز (.csv) پورته کړئ. نوی فایل د زاړه ځای نیسي.',
   'Upload': 'پورته کول',
   'Saved.': 'ثبت شو.',
+  'Business summary': 'د کاروبار لنډیز',
+  'same days': 'همدا ورځې',
+  'Change': 'بدلون',
+  'Net profit': 'خالصه ګټه',
+  'Collected from customers': 'له پیرودونکو ترلاسه',
+  'Last month full': 'ټوله تېره میاشت',
+  'Where the business stands today': 'نن د کاروبار حالت',
+  'What we have': 'څه چې لرو',
+  'What we owe': 'څه چې پور لرو',
+  'Distributors owe': 'له توزیع کوونکو غوښتنه',
+  'Distributor advances': 'د توزیع کوونکو پیشکي',
+  'Business worth (have − owe)': 'د کاروبار ارزښت (شته − پور)',
+  'Last 6 months': 'تېرې ۶ میاشتې',
+  'Month': 'میاشت',
+  'Profit counts the cost of goods only for bills made in this system; cash sales from the old cash book have no cost, so their profit looks higher.': 'ګټه د توکو بیه یوازې د دې سیسټم بلونو لپاره شمېري؛ د زاړه کتاب نغد خرڅلاو بیه نه لري، نو ګټه یې ډېره ښکاري.',
 };
 
 export type Locale = 'en' | 'fa' | 'ps';

@@ -159,3 +159,54 @@ export function stockLevel(qty: number, minStock: number): 'low' | 'ok' | 'good'
   const low = minStock > 0 ? minStock : 300;
   return qty < low ? 'low' : qty < 2000 ? 'ok' : 'good';
 }
+
+// ───────── Business summary: how this month compares, and where the business stands ─────────
+
+export interface PeriodFigures { sales: number; cogs: number; gross: number; expenses: number; net: number; collected: number; drawings: number }
+
+async function periodFigures(db: Db, from: string, to: string, expenseCodeList: string[]): Promise<PeriodFigures> {
+  const sales = 0 - (await movement(db, SALES_CODES, from, to)) || 0;
+  const cogs = await movement(db, [ACC.cogs], from, to);
+  const expenses = expenseCodeList.length ? await movement(db, expenseCodeList, from, to) : 0;
+  const gross = fromPaisa(toPaisa(sales) - toPaisa(cogs));
+  // Money received from customers on account (credit side of receivables, live entries only — not the opening balances).
+  const c = await db.one<{ cr: string | null }>(`SELECT SUM(l.credit) AS cr FROM journal_lines l JOIN journal_entries e ON e.id = l.journal_entry_id
+    JOIN accounts a ON a.id = l.account_id WHERE a.code = ? AND e.entry_date BETWEEN ? AND ? AND e.source <> 'opening'`, [ACC.customerAR, from, to]);
+  const drawings = await movement(db, [ACC.ownerDrawings], from, to);
+  return { sales, cogs, gross, expenses, net: fromPaisa(toPaisa(gross) - toPaisa(expenses)), collected: fromPaisa(toPaisa(c?.cr)), drawings };
+}
+
+function monthRange(today: string, back: number): [string, string] {
+  const d = new Date(today.slice(0, 8) + '01T00:00:00Z');
+  d.setUTCMonth(d.getUTCMonth() - back);
+  const start = d.toISOString().slice(0, 10);
+  if (back === 0) return [start, today];
+  const end = new Date(d); end.setUTCMonth(end.getUTCMonth() + 1); end.setUTCDate(0);
+  return [start, end.toISOString().slice(0, 10)];
+}
+
+export async function businessSummary(db: Db, biocosToday: number | null, today = todayLocal()) {
+  const codes = await expenseCodes(db);
+  const [m0, m0e] = monthRange(today, 0);
+  const [m1, m1e] = monthRange(today, 1);
+  // Last month up to the same day, so a half month is compared with a half month.
+  const sameDay = (() => { const day = Number(today.slice(8, 10)); const last = Number(m1e.slice(8, 10)); return `${m1.slice(0, 8)}${String(Math.min(day, last)).padStart(2, '0')}`; })();
+  const thisMonth = await periodFigures(db, m0, m0e, codes);
+  const lastMonth = await periodFigures(db, m1, m1e, codes);
+  const lastToDate = await periodFigures(db, m1, sameDay, codes);
+  const months: Array<{ month: string } & PeriodFigures> = [];
+  for (let i = 0; i < 6; i++) { const [a, b] = monthRange(today, i); months.push({ month: a.slice(0, 7), ...(await periodFigures(db, a, b, codes)) }); }
+  const cash = (await balance(db, ACC.cash)) + (await balance(db, ACC.bank));
+  const stock = await stockValue(db);
+  const customers = await balance(db, ACC.customerAR);
+  const distributors = await balance(db, ACC.distributorAR);
+  const supplierBook = -(await balance(db, ACC.supplierAP));
+  const supplier = biocosToday ?? supplierBook;
+  const have = fromPaisa(toPaisa(cash) + toPaisa(stock) + toPaisa(customers) + toPaisa(Math.max(0, distributors)));
+  const owe = fromPaisa(toPaisa(supplier) + toPaisa(Math.max(0, -distributors)));
+  return {
+    period: { thisFrom: m0, thisTo: m0e, lastFrom: m1, lastTo: m1e, sameDay },
+    thisMonth, lastMonth, lastToDate, months,
+    position: { cash, stock, customers, distributors, supplier, have, owe, worth: fromPaisa(toPaisa(have) - toPaisa(owe)) },
+  };
+}

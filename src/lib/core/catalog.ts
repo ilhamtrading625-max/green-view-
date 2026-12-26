@@ -117,7 +117,7 @@ export const CHART_OF_ACCOUNTS: AccountDef[] = [
 /** Well-known account codes used by the posting engine. */
 export const ACC = {
   cash: '1100', bank: '1110', customerAR: '1200', distributorAR: '1210', inventory: '1300',
-  supplierAP: '2100', customerAdvance: '2200', capital: '3100', openingEquity: '3900',
+  supplierAP: '2100', customerAdvance: '2200', capital: '3100', ownerDrawings: '3200', openingEquity: '3900',
   salesRetail: '4100', salesDistributor: '4200', salesReturns: '4300', discounts: '4310', deliveryIncome: '4400',
   cogs: '5100', stockLoss: '5200', countDiff: '5300', fxGainLoss: '4950', transferFees: '6180',
 } as const;

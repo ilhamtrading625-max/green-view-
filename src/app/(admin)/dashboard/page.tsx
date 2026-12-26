@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { pageGuard, db, locale } from '@/lib/server/context.ts';
-import { attention, dashboardFigures, salesTrend, stockByProduct, stockLevel } from '@/lib/core/dashboard.ts';
+import { attention, businessSummary, dashboardFigures, salesTrend, stockByProduct, stockLevel } from '@/lib/core/dashboard.ts';
 import { supplierFx } from '@/lib/core/fx.ts';
 import { amt } from '@/lib/core/util.ts';
 import { t } from '@/lib/i18n.ts';
@@ -38,6 +38,7 @@ export default async function Dashboard() {
   const owner = user.user_type === 'owner';
   const seeMoney = owner || perms.has('accounts.view');
   const seeProfit = owner || perms.has('reports.profit');
+  const sum = seeProfit ? await businessSummary(d, biocos && biocos.currency !== 'AFN' ? (biocos.owedBaseToday ?? biocos.owedBase) : null) : null;
   const maxDay = Math.max(0, ...week.map((x) => x.amount));
   const weekTotal = week.reduce((s, x) => s + x.amount, 0);
 
@@ -96,6 +97,69 @@ export default async function Dashboard() {
         {seeProfit && tile(I.receipt, 'amber', t(loc, 'Gross profit'), amt(f.grossProfitMonth), t(loc, 'this month'), '/dashboard/profit')}
         {seeMoney && tile(I.receipt, 'red', t(loc, 'Expenses this month'), amt(f.expensesMonth), undefined, '/expenses')}
       </div>
+
+
+      {sum && (
+        <>
+          <div className="section-head"><h2>{t(loc, 'Business summary')}</h2></div>
+          <section className="bs-card">
+            <table className="bs-t">
+              <thead><tr><th /><th>{t(loc, 'This month')}</th><th>{t(loc, 'Last month')}<small>{t(loc, 'same days')}</small></th><th>{t(loc, 'Change')}</th></tr></thead>
+              <tbody>
+                {([['Sales', 'sales', 1], ['Gross profit', 'gross', 1], ['Expenses', 'expenses', -1], ['Net profit', 'net', 1], ['Collected from customers', 'collected', 1]] as const).map(([label, k, good]) => {
+                  const a = sum.thisMonth[k]; const b = sum.lastToDate[k];
+                  const pct = b ? Math.round(((a - b) / Math.abs(b)) * 100) : null;
+                  const up = a > b; const same = a === b;
+                  const tone = same ? '' : (up ? good > 0 : good < 0) ? 'good' : 'bad';
+                  return (
+                    <tr key={k} className={k === 'net' ? 'bs-net' : ''}>
+                      <th>{t(loc, label)}</th>
+                      <td className="money">{amt(a, false)}</td>
+                      <td className="money">{amt(b, false)}</td>
+                      <td className={`bs-ch ${tone}`}>{same ? '—' : `${up ? '▲' : '▼'} ${pct === null ? t(loc, 'new') : `${Math.abs(pct)}%`}`}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="bs-note">{t(loc, 'Last month full')}: {t(loc, 'Sales')} {amt(sum.lastMonth.sales, false)} · {t(loc, 'Net profit')} {amt(sum.lastMonth.net, false)}</p>
+          </section>
+
+          <section className="bs-card">
+            <h3 className="bs-h">{t(loc, 'Where the business stands today')}</h3>
+            <div className="bs-pos">
+              <div className="bs-col">
+                <b className="bs-lab good">{t(loc, 'What we have')}</b>
+                <div><span>{t(loc, 'Cash and bank')}</span><b className="money">{amt(sum.position.cash, false)}</b></div>
+                <div><span>{t(loc, 'Stock value')}</span><b className="money">{amt(sum.position.stock, false)}</b></div>
+                <div><span>{t(loc, 'Customers owe')}</span><b className="money">{amt(sum.position.customers, false)}</b></div>
+                {sum.position.distributors > 0 && <div><span>{t(loc, 'Distributors owe')}</span><b className="money">{amt(sum.position.distributors, false)}</b></div>}
+                <div className="bs-tot"><span>{t(loc, 'Total')}</span><b className="money">{amt(sum.position.have, false)}</b></div>
+              </div>
+              <div className="bs-col">
+                <b className="bs-lab bad">{t(loc, 'What we owe')}</b>
+                <div><span>{t(loc, 'Payable to Biocos')}</span><b className="money">{amt(sum.position.supplier, false)}</b></div>
+                {sum.position.distributors < 0 && <div><span>{t(loc, 'Distributor advances')}</span><b className="money">{amt(-sum.position.distributors, false)}</b></div>}
+                <div className="bs-tot"><span>{t(loc, 'Total')}</span><b className="money">{amt(sum.position.owe, false)}</b></div>
+              </div>
+            </div>
+            <div className={`bs-worth ${sum.position.worth >= 0 ? 'good' : 'bad'}`}><span>{t(loc, 'Business worth (have − owe)')}</span><b className="money">AFN {amt(sum.position.worth, false)}</b></div>
+          </section>
+
+          <section className="bs-card">
+            <h3 className="bs-h">{t(loc, 'Last 6 months')}</h3>
+            <table className="bs-t bs-m">
+              <thead><tr><th>{t(loc, 'Month')}</th><th>{t(loc, 'Sales')}</th><th>{t(loc, 'Expenses')}</th><th>{t(loc, 'Net profit')}</th></tr></thead>
+              <tbody>
+                {sum.months.map((m) => (
+                  <tr key={m.month}><th dir="ltr">{m.month}</th><td className="money">{amt(m.sales, false)}</td><td className="money">{amt(m.expenses, false)}</td><td className={`money ${m.net < 0 ? 'bs-neg' : ''}`}>{amt(m.net, false)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="bs-note">{t(loc, 'Profit counts the cost of goods only for bills made in this system; cash sales from the old cash book have no cost, so their profit looks higher.')}</p>
+          </section>
+        </>
+      )}
 
       <div className="section-head"><h2>{t(loc, 'Needs attention')}</h2></div>
       <div className="list">
