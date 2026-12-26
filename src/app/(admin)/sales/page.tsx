@@ -33,6 +33,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         <div><b>{t(loc, 'Old system sales')}</b><span dir="ltr">{hist ? hist.period : t(loc, 'Upload the summary')}</span></div>
         <b className="money">{hist ? `AFN ${A(hist.total)}` : '→'}</b>
       </Link>
+      {hist && <Link className="btn secondary" href="/sales/reorder" style={{ textAlign: 'center' }}>{t(loc, 'When to order from Biocos')} →</Link>}
       {canCreate && <Link className="btn" href="/sales/new" style={{ textAlign: 'center' }}>+ {t(loc, 'New sale')}</Link>}
       <div className="sx-tabs">
         {(['today', 'month', 'all'] as const).map((w) => <Link key={w} className={when === w ? "on" : ""} href={href(w)}>{t(loc, w === 'today' ? 'Today' : w === 'month' ? 'This month' : 'All')}</Link>)}

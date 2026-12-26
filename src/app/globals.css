@@ -895,3 +895,11 @@ a:hover { color: #0E3B2C; }
 .bs-worth.bad b { color: #ffb4a8; }
 @media (max-width: 380px) { .bs-pos { grid-template-columns: 1fr; } }
 .bs-t th, .bs-t thead th { background: none; } .bs-t .bs-net th, .bs-t .bs-net td { background: #F2F7EE; }
+.ro-t { font-size: 12.5px; }
+.ro-t th a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 12.5px; }
+.ro-t thead th { font-size: 10.5px; }
+.ro-l { font-weight: 800; }
+.ro-l.bad { color: #C62828; }
+.ro-l.warn { color: #C77700; }
+.ro-l.good { color: #2E7D32; }
+.bs-t thead th:first-child { text-align: start; }
